@@ -1,7 +1,8 @@
 import type { calculateStitches } from "@/lib/calculations";
+import { Text } from "@/components/themed-text";
 import { formatMeasurement } from "@/lib/units";
 import { sharedStyles } from "@/theme/styles";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 type Props = {
   result: ReturnType<typeof calculateStitches>;

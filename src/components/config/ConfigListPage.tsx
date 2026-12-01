@@ -1,11 +1,12 @@
 import { ConfigShell } from "@/components/config/ConfigShell";
 import { NavButton } from "@/components/ui/NavButton";
+import { Text } from "@/components/themed-text";
 import { useLibraryItems } from "@/hooks/UseLibraryItems";
 import type { LibraryItem, LibraryItemType } from "@/lib/library";
-import { sharedStyles } from "@/theme/styles";
+import { useThemeStyles, sharedStyles } from "@/theme/styles";
 import type { Href } from "expo-router";
 import { type ReactNode } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, View } from "react-native";
 
 type Props<T> = {
   type: LibraryItemType;
@@ -23,6 +24,7 @@ export function ConfigListPage<T>({
   summarize,
 }: Props<T>) {
   const state = useLibraryItems<T>(type);
+  const themedStyles = useThemeStyles();
 
   return (
     <ConfigShell title={title}>
@@ -38,7 +40,7 @@ export function ConfigListPage<T>({
             contentContainerStyle={sharedStyles.column}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <View style={[sharedStyles.card, sharedStyles.row]}>
+              <View style={[themedStyles.card, sharedStyles.row]}>
                 <View style={sharedStyles.column}>
                   <Text
                     style={[sharedStyles.heading2, sharedStyles.leftAligned]}

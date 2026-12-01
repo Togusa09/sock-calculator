@@ -1,6 +1,7 @@
 import type { DetailRow } from "@/lib/compactDetails";
+import { Text } from "@/components/themed-text";
 import { sharedStyles } from "@/theme/styles";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 export function CompactDetails({ rows }: { rows: DetailRow[] }) {
   return (

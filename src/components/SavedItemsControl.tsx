@@ -7,14 +7,15 @@ import {
   type LibraryItemType,
 } from "@/lib/library";
 import { camelToDescription } from "@/lib/stringFormatting";
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { useTheme } from "@/hooks/use-theme";
 import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -70,6 +71,8 @@ export function SavedItemsControl<T>({
   onDelete,
   onLoadedItemChange,
 }: Props<T>) {
+  const fieldControl = useFieldControlStyle();
+  const theme = useTheme();
   const [items, setItems] = useState<LibraryItem<T>[]>([]);
   const [nameDraft, setNameDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -169,7 +172,11 @@ export function SavedItemsControl<T>({
             accessibilityRole="dialog"
             accessibilityLabel="Manage Existing dialog"
             accessibilityViewIsModal
-            style={[styles.modalView, sharedStyles.container]}
+            style={[
+              styles.modalView,
+              sharedStyles.container,
+              { backgroundColor: theme.panel, borderColor: theme.border },
+            ]}
           >
             {/* Borrowing the saved items row style for moment, will likely need to change */}
             <View style={styles.savedItemsRow}>
@@ -185,7 +192,7 @@ export function SavedItemsControl<T>({
             </View>
             <View style={sharedStyles.rowWrap}>
               <TextInput
-                style={[fieldControlStyle()]}
+                style={fieldControl}
                 placeholder="Name to save as…"
                 value={nameDraft}
                 onChangeText={setNameDraft}
@@ -222,32 +229,40 @@ export function SavedItemsControl<T>({
         animationType="fade"
         onRequestClose={() => setConfirmingNew(false)}
       >
-        <View>
-          <Text>Save before starting new?</Text>
-          <Text>{`"${loadedItem?.name}" has unsaved changes.`}</Text>
-          <View style={sharedStyles.rowWrap}>
-            <BasicButton onPress={() => setConfirmingNew(false)}>
-              Cancel
-            </BasicButton>
-            <BasicButton
-              onPress={() => {
-                setConfirmingNew(false);
-                startNew();
-              }}
-            >
-              Discard
-            </BasicButton>
-            <Pressable
-              accessibilityRole="button"
-              onPress={async () => {
-                if (loadedItem)
-                  onSaved?.(await saveItem(type, data, loadedItem.name));
-                setConfirmingNew(false);
-                startNew();
-              }}
-            >
-              <Text>Save</Text>
-            </Pressable>
+        <View style={styles.centeredView}>
+          <View
+            style={[
+              styles.modalView,
+              sharedStyles.container,
+              { backgroundColor: theme.panel, borderColor: theme.border },
+            ]}
+          >
+            <Text>Save before starting new?</Text>
+            <Text>{`"${loadedItem?.name}" has unsaved changes.`}</Text>
+            <View style={sharedStyles.rowWrap}>
+              <BasicButton onPress={() => setConfirmingNew(false)}>
+                Cancel
+              </BasicButton>
+              <BasicButton
+                onPress={() => {
+                  setConfirmingNew(false);
+                  startNew();
+                }}
+              >
+                Discard
+              </BasicButton>
+              <Pressable
+                accessibilityRole="button"
+                onPress={async () => {
+                  if (loadedItem)
+                    onSaved?.(await saveItem(type, data, loadedItem.name));
+                  setConfirmingNew(false);
+                  startNew();
+                }}
+              >
+                <Text>Save</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </Modal>
@@ -266,7 +281,7 @@ const styles = StyleSheet.create({
     // backgroundColor: "white",
     // borderRadius: 20,
     borderRadius: 4,
-    backgroundColor: "white",
+    borderWidth: 1,
     padding: 35,
     alignItems: "center",
     shadowColor: "#000",

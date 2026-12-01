@@ -17,8 +17,9 @@ import type {
 } from "@/lib/domain";
 import { describeYarnProfile, type LibraryItem } from "@/lib/library";
 import { validateRecord } from "@/lib/validation";
+import { Text } from "@/components/themed-text";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 function itemsOf<T>(state: { status: string; items?: LibraryItem<T>[] }) {
   return state.items ?? [];

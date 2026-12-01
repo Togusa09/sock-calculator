@@ -1,6 +1,6 @@
 import type { DisplayUnit } from "@/lib/domain";
 import { fromCentimetres, toCentimetres } from "@/lib/units";
-import { fieldControlStyle } from "@/theme/styles";
+import { useFieldControlStyle } from "@/theme/styles";
 import { TextInput } from "react-native";
 import LabeledUnitField from "./ui/LabeledUnitField";
 
@@ -19,15 +19,11 @@ export function NumberField({
   onChange,
   required = false,
 }: Props) {
+  const fieldControl = useFieldControlStyle();
   return (
-    <LabeledUnitField
-      label={label}
-      unit={unit}
-      required={required}
-      responsive
-    >
+    <LabeledUnitField label={label} unit={unit} required={required} responsive>
       <TextInput
-        style={fieldControlStyle()}
+        style={fieldControl}
         keyboardType="numeric"
         accessibilityLabel={label}
         aria-required={required}

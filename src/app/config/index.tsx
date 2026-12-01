@@ -1,14 +1,16 @@
 import { ConfigShell } from "@/components/config/ConfigShell";
 import { Panel } from "@/components/Panel/Panel";
 import { NavButton } from "@/components/ui/NavButton";
-import { sharedStyles } from "@/theme/styles";
-import { Text, View } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useThemeStyles, sharedStyles } from "@/theme/styles";
+import { View } from "react-native";
 
 export default function ConfigIndexPage() {
+  const themedStyles = useThemeStyles();
   return (
     <ConfigShell title="Configuration">
       <Panel style={sharedStyles.column}>
-        <View style={[sharedStyles.card, sharedStyles.column]}>
+        <View style={[themedStyles.card, sharedStyles.column]}>
           <Text style={[sharedStyles.heading2, sharedStyles.leftAligned]}>
             Foot sizes
           </Text>
@@ -19,7 +21,7 @@ export default function ConfigIndexPage() {
           </View>
         </View>
 
-        <View style={[sharedStyles.card, sharedStyles.column]}>
+        <View style={[themedStyles.card, sharedStyles.column]}>
           <Text style={[sharedStyles.heading2, sharedStyles.leftAligned]}>
             Yarn profiles
           </Text>

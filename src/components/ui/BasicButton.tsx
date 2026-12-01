@@ -1,5 +1,6 @@
-import { sharedStyles } from "@/theme/styles";
-import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useThemeStyles } from "@/theme/styles";
+import { Pressable, StyleSheet, type TextStyle } from "react-native";
 
 type TextAlignValues = TextStyle["textAlign"];
 
@@ -18,13 +19,14 @@ export function BasicButton({
   testID,
   textAlignment = "center",
 }: Props) {
+  const themedStyles = useThemeStyles();
   return (
     <Pressable
       accessibilityRole="button"
       testID={testID}
       onPress={() => onPress()}
       style={[
-        sharedStyles.control,
+        themedStyles.control,
         styles.button,
         width !== undefined && { width },
       ]}
@@ -47,7 +49,6 @@ const styles = StyleSheet.create({
     marginBottom: "auto",
   },
   text: {
-    color: "black",
     // width: "100%",
     flexGrow: 1,
   },

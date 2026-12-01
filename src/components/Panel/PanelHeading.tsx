@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Text } from "@/components/themed-text";
+import { View } from "react-native";
 import { LoadedItemInfo } from "../SavedItemsControl";
 
 type Props = {

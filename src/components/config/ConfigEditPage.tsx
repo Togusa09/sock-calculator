@@ -1,12 +1,17 @@
 import { ConfigNotFound, ConfigShell } from "@/components/config/ConfigShell";
+import { Text } from "@/components/themed-text";
 import LabeledField from "@/components/ui/LabeledField";
 import { NavButton } from "@/components/ui/NavButton";
 import { useLibraryItem } from "@/hooks/UseLibraryItems";
 import { isNameTaken, updateItem, type LibraryItemType } from "@/lib/library";
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import {
+  useFieldControlStyle,
+  useThemeStyles,
+  sharedStyles,
+} from "@/theme/styles";
 import type { Href } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 
 type Props<T> = {
   type: LibraryItemType;
@@ -75,6 +80,8 @@ export function ConfigEditor<T>({
   renderFields,
   onSave,
 }: EditorProps<T>) {
+  const fieldControl = useFieldControlStyle();
+  const themedStyles = useThemeStyles();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<T>(initialData);
   const [saved, setSaved] = useState(false);
@@ -118,7 +125,7 @@ export function ConfigEditor<T>({
     <View style={sharedStyles.column}>
       <LabeledField label="Name" required responsive>
         <TextInput
-          style={fieldControlStyle()}
+          style={fieldControl}
           accessibilityLabel="Name"
           value={name}
           onChangeText={changeName}
@@ -127,7 +134,7 @@ export function ConfigEditor<T>({
       {renderFields(data, changeData)}
       {showErrors && errors.length > 0 && (
         <View accessibilityRole="alert">
-          <Text style={sharedStyles.error}>{errors[0]}</Text>
+          <Text style={themedStyles.error}>{errors[0]}</Text>
         </View>
       )}
       {saved && <Text accessibilityRole="status">Saved.</Text>}
@@ -135,7 +142,7 @@ export function ConfigEditor<T>({
         <Pressable
           accessibilityRole="button"
           onPress={handleSave}
-          style={sharedStyles.control}
+          style={themedStyles.control}
         >
           <Text>Save</Text>
         </Pressable>

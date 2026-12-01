@@ -1,27 +1,45 @@
-import { palette } from "@/theme/colors";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useTheme } from "@/hooks/use-theme";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
-import { Platform, useColorScheme } from "react-native";
+import { Platform } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import "../global.css";
 
 // SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const theme = useTheme();
+  const baseTheme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      background: theme.paper,
+      card: theme.panel,
+      text: theme.textPrimary,
+      border: theme.border,
+      primary: theme.orange,
+    },
+  };
+
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: Platform.OS !== "web",
           headerStyle: {
-            backgroundColor: "#ffffff",
+            backgroundColor: theme.panel,
           },
+          headerTintColor: theme.textPrimary,
           contentStyle: Platform.select({
             web: {
               flex: 1,
               width: "100%",
-              backgroundColor: palette.paper,
+              backgroundColor: theme.paper,
             },
-            default: {},
+            default: { backgroundColor: theme.paper },
           }),
         }}
       >

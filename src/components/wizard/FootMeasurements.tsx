@@ -8,15 +8,10 @@ import {
   type Measurements,
 } from "@/lib/domain";
 import { fromCentimetres, toCentimetres } from "@/lib/units";
-import { fieldControlStyle } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle } from "@/theme/styles";
 import { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 import LabeledUnitField from "../ui/LabeledUnitField";
@@ -36,10 +31,11 @@ function MeasurementInput({
   required,
   onChange,
 }: MeasurementInputProps) {
+  const fieldControl = useFieldControlStyle();
   return (
     <LabeledUnitField label={label} unit={unit} required={required} responsive>
       <TextInput
-        style={[fieldControlStyle(), styles.measurementControl]}
+        style={[fieldControl, styles.measurementControl]}
         accessibilityLabel={label}
         aria-required={required}
         value={

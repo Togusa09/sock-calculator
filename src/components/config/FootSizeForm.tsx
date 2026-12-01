@@ -1,6 +1,6 @@
 import { NumberField } from "@/components/NumberField";
 import type { DisplayUnit, Measurements } from "@/lib/domain";
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 import { View } from "react-native";
@@ -31,13 +31,14 @@ const FIELDS: FieldDefinition[] = [
 
 export function FootSizeForm({ measurements, onChange }: Props) {
   const [unit, setUnit] = useState<DisplayUnit>("metric");
+  const fieldControl = useFieldControlStyle();
 
   return (
     <View style={sharedStyles.column}>
       <LabeledField label="Display" required responsive>
         <Picker
           accessibilityLabel="Display"
-          style={fieldControlStyle()}
+          style={fieldControl}
           selectedValue={unit}
           onValueChange={(value) => setUnit(value as DisplayUnit)}
         >

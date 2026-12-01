@@ -5,9 +5,10 @@ import {
   type YarnTension as YarnTensionType,
 } from "@/lib/domain";
 import { describeYarnProfile, findTension, saveTension } from "@/lib/library";
-import { fieldControlStyle } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle } from "@/theme/styles";
 import { useEffect, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 import { LoadedItemInfo, SavedItemsControl } from "../SavedItemsControl";
@@ -36,6 +37,7 @@ export function YarnTension({
   const [lookupFound, setLookupFound] = useState(false);
 
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
+  const fieldControl = useFieldControlStyle();
 
   useEffect(() => {
     (async () => {
@@ -89,7 +91,7 @@ export function YarnTension({
       )}
       <LabeledField label="Stitches per 10 cm" required responsive>
         <TextInput
-          style={fieldControlStyle()}
+          style={fieldControl}
           keyboardType="numeric"
           value={String(tension.stitchesPer10Cm)}
           onChangeText={(text) => onChange({ stitchesPer10Cm: Number(text) })}
@@ -97,7 +99,7 @@ export function YarnTension({
       </LabeledField>
       <LabeledField label="Rows per 10 cm" required responsive>
         <TextInput
-          style={fieldControlStyle()}
+          style={fieldControl}
           keyboardType="numeric"
           value={String(tension.rowsPer10Cm)}
           onChangeText={(text) => onChange({ rowsPer10Cm: Number(text) })}
@@ -105,7 +107,7 @@ export function YarnTension({
       </LabeledField>
       <LabeledField label="Needle size (mm)" required responsive>
         <TextInput
-          style={fieldControlStyle()}
+          style={fieldControl}
           testID="needle-size-field"
           keyboardType="decimal-pad"
           value={String(tension.needleSizeMm)}

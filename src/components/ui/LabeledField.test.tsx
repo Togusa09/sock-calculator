@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react-native";
-import { fieldControlStyle } from "@/theme/styles";
+import { useFieldControlStyle } from "@/theme/styles";
 import { Text, TextInput } from "react-native";
 import LabeledField from "./LabeledField";
 
@@ -8,6 +8,11 @@ import LabeledField from "./LabeledField";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("LabeledField", () => {
+  function FieldControl() {
+    const style = useFieldControlStyle();
+    return <TextInput testID="manufacturer-control" style={style} />;
+  }
+
   test("renders label and arbitrary control", async () => {
     await render(
       <LabeledField label="Weight">
@@ -55,7 +60,7 @@ describe("LabeledField", () => {
   test("allows shared form controls to shrink within their field", async () => {
     await render(
       <LabeledField label="Manufacturer">
-        <TextInput testID="manufacturer-control" style={fieldControlStyle()} />
+        <FieldControl />
       </LabeledField>,
     );
 

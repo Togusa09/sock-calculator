@@ -1,5 +1,6 @@
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { StyleSheet, TextInput, View } from "react-native";
 import { BasicButton } from "../ui/BasicButton";
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export function MaterialMixEditor({ materials, onChange }: Props) {
+  const fieldControl = useFieldControlStyle();
   const total = materials.reduce((sum, item) => sum + item.percent, 0);
 
   function updateRow(index: number, update: Partial<MaterialComponent>) {
@@ -27,13 +29,13 @@ export function MaterialMixEditor({ materials, onChange }: Props) {
           style={[styles.materialRow]}
         >
           <TextInput
-            style={[styles.textField, fieldControlStyle()]}
+            style={[styles.textField, fieldControl]}
             placeholder="Material name"
             value={item.material}
             onChangeText={(text) => updateRow(index, { material: text })}
           />
           <TextInput
-            style={[styles.textField, fieldControlStyle()]}
+            style={[styles.textField, fieldControl]}
             keyboardType="number-pad"
             placeholder="0"
             value={String(item.percent)}

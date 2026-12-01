@@ -1,4 +1,4 @@
-import { sharedStyles } from "@/theme/styles";
+import { useThemeStyles, sharedStyles } from "@/theme/styles";
 import {
   Children,
   isValidElement,
@@ -14,9 +14,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useTheme } from "@/hooks/use-theme";
 
 export type WizardStepInfo = {
   id: string;
@@ -109,6 +110,8 @@ function createSwipeResponder(onSwipe: (direction: number) => void) {
 }
 
 export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
+  const themedStyles = useThemeStyles();
+  const theme = useTheme();
   const steps = useMemo(() => getSteps(children), [children]);
   const [initialIds] = useState(() => steps.map((step) => step.id));
   if (
@@ -187,7 +190,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
               accessibilityState={{ selected: index === activeIndex, disabled }}
               disabled={disabled}
               onPress={() => navigate(index)}
-              style={styles.progressStep}
+              style={[styles.progressStep, { borderColor: theme.border }]}
             >
               <Text>
                 {index + 1}. {step.label}
@@ -225,7 +228,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigate(activeIndex - 1)}
-            style={sharedStyles.control}
+            style={themedStyles.control}
           >
             <Text>Back</Text>
           </Pressable>
@@ -236,7 +239,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigate(activeIndex + 1)}
-            style={sharedStyles.control}
+            style={themedStyles.control}
           >
             <Text>Next</Text>
           </Pressable>
@@ -245,7 +248,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
             <Pressable
               accessibilityRole="button"
               onPress={finish}
-              style={sharedStyles.control}
+              style={themedStyles.control}
             >
               <Text>Finish</Text>
             </Pressable>
@@ -266,7 +269,6 @@ const styles = StyleSheet.create({
   progressStep: {
     padding: 8,
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 4,
     // A border or background can distinguish the selected step.
   },

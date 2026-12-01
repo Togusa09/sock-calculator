@@ -1,8 +1,9 @@
 import { NavButton } from "@/components/ui/NavButton";
-import { sharedStyles } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useThemeStyles, sharedStyles } from "@/theme/styles";
 import type { Href } from "expo-router";
 import { type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 type ShellProps = {
   title: string;
@@ -33,9 +34,10 @@ export function ConfigNotFound({
   indexHref,
   indexLabel,
 }: NotFoundProps) {
+  const themedStyles = useThemeStyles();
   return (
     <View
-      style={[sharedStyles.card, sharedStyles.column]}
+      style={[themedStyles.card, sharedStyles.column]}
       accessibilityRole="alert"
     >
       <Text style={sharedStyles.heading2} testID="config-heading">

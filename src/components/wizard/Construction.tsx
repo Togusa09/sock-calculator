@@ -11,10 +11,11 @@ import {
   ToeStyle,
   type ConstructionOptions,
 } from "@/lib/domain";
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { Switch, Text, TextInput, View } from "react-native";
+import { Switch, TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 
@@ -30,6 +31,7 @@ export function Construction({
   onChange,
 }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
+  const fieldControl = useFieldControlStyle();
 
   return (
     <Panel>
@@ -49,7 +51,7 @@ export function Construction({
       </PanelHeading>
       <LabeledField label="Cuff style" required responsive>
         <Picker
-          style={fieldControlStyle()}
+          style={fieldControl}
           selectedValue={construction.cuffStyle}
           onValueChange={(cuffStyle) =>
             onChange({ cuffStyle: cuffStyle as CuffStyle })
@@ -70,7 +72,7 @@ export function Construction({
           >
             <Picker
               selectedValue={construction.ribbing}
-              style={fieldControlStyle()}
+              style={fieldControl}
               onValueChange={(ribbing) =>
                 onChange({ ribbing: ribbing as Ribbing })
               }
@@ -91,7 +93,7 @@ export function Construction({
         testID="construction-heel-style-field"
       >
         <Picker
-          style={fieldControlStyle()}
+          style={fieldControl}
           selectedValue={construction.heelStyle}
           onValueChange={(heelStyle) =>
             onChange({ heelStyle: heelStyle as HeelStyle })
@@ -110,7 +112,7 @@ export function Construction({
         testID="construction-toe-style-field"
       >
         <Picker
-          style={fieldControlStyle()}
+          style={fieldControl}
           selectedValue={construction.toeStyle}
           onValueChange={(toeStyle) =>
             onChange({ toeStyle: toeStyle as ToeStyle })
@@ -138,7 +140,7 @@ export function Construction({
         <View>
           <LabeledField label="Project negative ease (%)" responsive>
             <TextInput
-              style={fieldControlStyle()}
+              style={fieldControl}
               keyboardType="numeric"
               value={String(construction.negativeEasePercent)}
               onChangeText={(text) =>
