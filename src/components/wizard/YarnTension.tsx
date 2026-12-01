@@ -60,13 +60,6 @@ export function YarnTension({
   return (
     <Panel>
       <View>
-        {/* <Text>03 Yarn tension</Text>
-        <Text>
-          {yarnProfileId
-            ? `${describeYarnProfile(yarnProfile)} — gauge and ease shape the fit.`
-            : "Save a yarn profile to look up and store tensions."}
-        </Text> */}
-
         <PanelHeading
           step={3}
           heading={"Yarn Tension"}
