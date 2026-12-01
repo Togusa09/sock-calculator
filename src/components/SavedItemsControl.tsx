@@ -148,7 +148,7 @@ export function SavedItemsControl<T>({
   return (
     <View>
       {/* Saved Items Control Heading */}
-      <View style={sharedStyles.row}>
+      <View style={sharedStyles.rowWrap}>
         <BasicButton
           onPress={handleNew}
         >{`New ${camelToDescription(type)}`}</BasicButton>
@@ -183,7 +183,7 @@ export function SavedItemsControl<T>({
                 Close
               </BasicButton>
             </View>
-            <View style={sharedStyles.row}>
+            <View style={sharedStyles.rowWrap}>
               <TextInput
                 style={[fieldControlStyle()]}
                 placeholder="Name to save as…"
@@ -225,7 +225,7 @@ export function SavedItemsControl<T>({
         <View>
           <Text>Save before starting new?</Text>
           <Text>{`"${loadedItem?.name}" has unsaved changes.`}</Text>
-          <View style={sharedStyles.row}>
+          <View style={sharedStyles.rowWrap}>
             <BasicButton onPress={() => setConfirmingNew(false)}>
               Cancel
             </BasicButton>
@@ -279,64 +279,10 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   savedItemsRow: {
-    ...sharedStyles.row,
+    ...sharedStyles.rowWrap,
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 8,
     width: "100%",
   },
-  // container: {
-  //   flex: 1,
-  //   backgroundColor: "white",
-  //   borderWidth: 1,
-  //   borderColor: "black",
-  //   borderRadius: 4,
-  //   width: "100%",
-  // },
-  // row: {
-  //   ...sharedStyles.row,
-  //   justifyContent: "space-between",
-  //   alignItems: "center",
-  //   padding: 8,
-  // },
-  // modalBackdrop: {
-  //   flex: 1,
-  //   justifyContent: "center",
-  //   alignItems: "center",
-  //   padding: 16,
-  //   backgroundColor: "rgba(0, 0, 0, 0.5)",
-  // },
-  // modalHeading: {
-  //   ...sharedStyles.row,
-  //   justifyContent: "space-between",
-  //   alignItems: "center",
-  // },
-  // saveRow: {
-  //   ...sharedStyles.row,
-  //   alignItems: "center",
-  //   paddingVertical: 8,
-  // },
-  // nameInput: {
-  //   flex: 1,
-  //   minWidth: 0,
-  // },
-  // savedItemsListContainer: {
-  //   flex: 1,
-  //   borderTopWidth: 1,
-  //   borderTopColor: "black",
-  //   width: "100%",
-  //   paddingTop: 8,
-  // },
-  // savedItemsControlBody: {
-  //   ...sharedStyles.column,
-  //   width: "90%",
-  //   maxWidth: 600,
-  //   height: "80%",
-  //   justifyContent: "flex-start",
-  //   backgroundColor: "white",
-  //   alignItems: "flex-start",
-  // },
-  // savedItemRecordRowButton: {
-  //   width: 80,
-  // },
 });

@@ -2,7 +2,7 @@ import type { calculateStitches } from "@/lib/calculations";
 import type { DisplayUnit } from "@/lib/domain";
 import { formatMeasurement } from "@/lib/units";
 import { sharedStyles } from "@/theme/styles";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import LabeledField from "./ui/LabeledField";
 
 type CalculationResult = ReturnType<typeof calculateStitches>;
@@ -44,15 +44,30 @@ function SectionRow({
   stitches: number;
 }) {
   return (
-    <View style={sharedStyles.row}>
-      <View>
+    <View style={styles.sectionRow}>
+      <View style={styles.sectionDetails}>
         <Text>{label}</Text>
         <Text>{detail}</Text>
       </View>
-      <Text>{stitches} sts</Text>
+      <Text style={styles.sectionStitches}>{stitches} sts</Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  sectionRow: {
+    ...sharedStyles.rowWrap,
+  },
+  sectionDetails: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  sectionStitches: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+});
 
 export function ResultsPanel({ result, unit, validation }: Props) {
   const derived = result.derived;

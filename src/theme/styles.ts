@@ -10,6 +10,14 @@ const styles = StyleSheet.create({
     paddingTop: gap,
     paddingBottom: gap,
   },
+  rowWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    width: "100%",
+    gap,
+    paddingTop: gap,
+    paddingBottom: gap,
+  },
   column: {
     flexDirection: "column",
     width: "100%",
@@ -49,7 +57,11 @@ const styles = StyleSheet.create({
     minWidth: 180,
   },
   formControl: {
-    minWidth: 220,
+    flexBasis: 220,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: "100%",
   },
   error: {
     color: "#ff4d4f",

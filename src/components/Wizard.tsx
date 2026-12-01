@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     display: "none",
   },
   navigation: {
-    ...sharedStyles.row,
+    ...sharedStyles.rowWrap,
     justifyContent: "space-between",
   },
   control: {

@@ -112,7 +112,7 @@ export default function Home() {
           onLoadedItemChange={setLoadedItem}
         />
 
-        <View style={sharedStyles.row}>
+        <View style={sharedStyles.rowWrap}>
           <FeatureToggle feature="config">
             {/* <Link href="/config" asChild>
             <Pressable accessibilityRole="link">
@@ -214,6 +214,12 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  pageRoot: { flex: 1, padding: 16, maxWidth: 600, alignSelf: "center" },
+  pageRoot: {
+    flex: 1,
+    width: "100%",
+    padding: 16,
+    maxWidth: 600,
+    alignSelf: "center",
+  },
   fitPicker: { flexGrow: 1, minWidth: 150 },
 });

@@ -16,14 +16,12 @@ export default function LabeledField({
   required,
   error,
   testID,
-  responsive,
+  responsive = true,
   children,
 }: LabeledFieldProps) {
   return (
     <View style={styles.wrapper} testID={testID}>
-      <View
-        style={[styles.container, responsive && styles.responsiveContainer]}
-      >
+      <View style={responsive ? styles.container : styles.singleRowContainer}>
         {!!label && (
           <Text
             style={[
@@ -56,11 +54,12 @@ export default function LabeledField({
 const styles = StyleSheet.create({
   wrapper: {},
   container: {
-    ...sharedStyles.row,
+    ...sharedStyles.rowWrap,
     alignItems: "center",
   },
-  responsiveContainer: {
-    flexWrap: "wrap",
+  singleRowContainer: {
+    ...sharedStyles.row,
+    alignItems: "center",
   },
   responsiveLabel: {
     minWidth: 0,

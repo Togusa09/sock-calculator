@@ -121,7 +121,7 @@ export function Construction({
         </Picker>
       </LabeledField>
 
-      <View style={sharedStyles.row}>
+      <View style={sharedStyles.rowWrap}>
         <Switch
           accessibilityLabel="Override project ease"
           value={construction.negativeEasePercent !== undefined}
