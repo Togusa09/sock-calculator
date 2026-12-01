@@ -225,7 +225,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigate(activeIndex - 1)}
-            style={styles.control}
+            style={sharedStyles.control}
           >
             <Text>Back</Text>
           </Pressable>
@@ -236,7 +236,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
           <Pressable
             accessibilityRole="button"
             onPress={() => navigate(activeIndex + 1)}
-            style={styles.control}
+            style={sharedStyles.control}
           >
             <Text>Next</Text>
           </Pressable>
@@ -245,7 +245,7 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
             <Pressable
               accessibilityRole="button"
               onPress={finish}
-              style={styles.control}
+              style={sharedStyles.control}
             >
               <Text>Finish</Text>
             </Pressable>
@@ -279,12 +279,5 @@ const styles = StyleSheet.create({
   navigation: {
     ...sharedStyles.rowWrap,
     justifyContent: "space-between",
-  },
-  control: {
-    padding: 8,
-    // Add button borders or backgrounds here.
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 4,
   },
 });

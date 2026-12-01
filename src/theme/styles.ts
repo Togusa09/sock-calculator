@@ -47,6 +47,19 @@ const styles = StyleSheet.create({
     borderColor: "black",
     borderRadius: 4,
   },
+  card: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 4,
+    padding: 12,
+    gap,
+  },
+  control: {
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 4,
+  },
   label: {
     fontSize: 14,
     marginBottom: 6,

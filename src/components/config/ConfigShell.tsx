@@ -1,7 +1,8 @@
+import { NavButton } from "@/components/ui/NavButton";
 import { sharedStyles } from "@/theme/styles";
-import { Href, Link } from "expo-router";
+import type { Href } from "expo-router";
 import { type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 type ShellProps = {
   title: string;
@@ -10,23 +11,13 @@ type ShellProps = {
 
 export function ConfigShell({ title, children }: ShellProps) {
   return (
-    <View>
-      <View>
-        <Text>{title}</Text>
-        <View style={sharedStyles.row}>
-          <Link href="/config" asChild>
-            <Pressable accessibilityRole="link">
-              <Text>All configuration</Text>
-            </Pressable>
-          </Link>
-          <Link href="/" asChild>
-            <Pressable accessibilityRole="link">
-              <Text>Calculator</Text>
-            </Pressable>
-          </Link>
-        </View>
+    <View style={[sharedStyles.container, styles.page]}>
+      <Text style={sharedStyles.title}>{title}</Text>
+      <View style={sharedStyles.rowWrap}>
+        <NavButton href="/config">All configuration</NavButton>
+        <NavButton href="/">Calculator</NavButton>
       </View>
-      {children}
+      <View style={sharedStyles.column}>{children}</View>
     </View>
   );
 }
@@ -43,17 +34,28 @@ export function ConfigNotFound({
   indexLabel,
 }: NotFoundProps) {
   return (
-    <View accessibilityRole="alert">
-      <Text testID="config-heading">{entityLabel} not found</Text>
+    <View
+      style={[sharedStyles.card, sharedStyles.column]}
+      accessibilityRole="alert"
+    >
+      <Text style={sharedStyles.heading2} testID="config-heading">
+        {entityLabel} not found
+      </Text>
       <Text>
         We couldn&apos;t find that {entityLabel.toLowerCase()}. It may have been
         deleted, or the link may be wrong.
       </Text>
-      <Link href={indexHref} testID="config-index-link" asChild>
-        <Pressable accessibilityRole="link">
-          <Text>{indexLabel}</Text>
-        </Pressable>
-      </Link>
+      <NavButton href={indexHref} testID="config-index-link">
+        {indexLabel}
+      </NavButton>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  page: {
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
+  },
+});

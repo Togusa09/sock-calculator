@@ -1,6 +1,8 @@
 import type { DisplayUnit } from "@/lib/domain";
-import { fromCentimetres, measurementLabel, toCentimetres } from "@/lib/units";
-import { Text, TextInput, View } from "react-native";
+import { fromCentimetres, toCentimetres } from "@/lib/units";
+import { fieldControlStyle } from "@/theme/styles";
+import { TextInput } from "react-native";
+import LabeledUnitField from "./ui/LabeledUnitField";
 
 type Props = {
   label: string;
@@ -18,13 +20,17 @@ export function NumberField({
   required = false,
 }: Props) {
   return (
-    <View>
-      <Text>
-        {label}
-        {required ? " *" : ""} ({measurementLabel(unit)})
-      </Text>
+    <LabeledUnitField
+      label={label}
+      unit={unit}
+      required={required}
+      responsive
+    >
       <TextInput
+        style={fieldControlStyle()}
         keyboardType="numeric"
+        accessibilityLabel={label}
+        aria-required={required}
         value={
           value === undefined
             ? ""
@@ -34,6 +40,6 @@ export function NumberField({
           onChange(text === "" ? undefined : toCentimetres(Number(text), unit))
         }
       />
-    </View>
+    </LabeledUnitField>
   );
 }

@@ -1,10 +1,12 @@
 import { ConfigNotFound, ConfigShell } from "@/components/config/ConfigShell";
+import LabeledField from "@/components/ui/LabeledField";
+import { NavButton } from "@/components/ui/NavButton";
 import { useLibraryItem } from "@/hooks/UseLibraryItems";
 import { isNameTaken, updateItem, type LibraryItemType } from "@/lib/library";
-import { sharedStyles } from "@/theme/styles";
-import { Href, Link } from "expo-router";
+import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import type { Href } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 type Props<T> = {
   type: LibraryItemType;
@@ -113,31 +115,31 @@ export function ConfigEditor<T>({
   }
 
   return (
-    <View>
-      <View>
-        <Text>Name *</Text>
-        <TextInput value={name} onChangeText={changeName} />
-      </View>
+    <View style={sharedStyles.column}>
+      <LabeledField label="Name" required responsive>
+        <TextInput
+          style={fieldControlStyle()}
+          accessibilityLabel="Name"
+          value={name}
+          onChangeText={changeName}
+        />
+      </LabeledField>
       {renderFields(data, changeData)}
       {showErrors && errors.length > 0 && (
         <View accessibilityRole="alert">
-          <Text>{errors[0]}</Text>
+          <Text style={sharedStyles.error}>{errors[0]}</Text>
         </View>
       )}
-      {saved && (
-        <View accessibilityRole="status">
-          <Text>Saved.</Text>
-        </View>
-      )}
-      <View style={sharedStyles.row}>
-        <View onTouchEnd={handleSave}>
+      {saved && <Text accessibilityRole="status">Saved.</Text>}
+      <View style={sharedStyles.rowWrap}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={handleSave}
+          style={sharedStyles.control}
+        >
           <Text>Save</Text>
-        </View>
-        <Link href={indexHref} asChild>
-          <View>
-            <Text>Back to list</Text>
-          </View>
-        </Link>
+        </Pressable>
+        <NavButton href={indexHref}>Back to list</NavButton>
       </View>
     </View>
   );

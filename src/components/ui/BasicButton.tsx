@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, TextStyle } from "react-native";
+import { sharedStyles } from "@/theme/styles";
+import { Pressable, StyleSheet, Text, type TextStyle } from "react-native";
 
 type TextAlignValues = TextStyle["textAlign"];
 
@@ -22,7 +23,11 @@ export function BasicButton({
       accessibilityRole="button"
       testID={testID}
       onPress={() => onPress()}
-      style={[styles.button, width !== undefined && { width }]}
+      style={[
+        sharedStyles.control,
+        styles.button,
+        width !== undefined && { width },
+      ]}
     >
       <Text
         style={[
@@ -38,11 +43,6 @@ export function BasicButton({
 
 const styles = StyleSheet.create({
   button: {
-    padding: 8,
-    backgroundColor: "lightgray",
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "black",
     marginTop: "auto",
     marginBottom: "auto",
   },

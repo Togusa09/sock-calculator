@@ -1,5 +1,11 @@
+import { sharedStyles } from "@/theme/styles";
 import { Link, type Href } from "expo-router";
-import { Pressable, StyleSheet, Text, TextStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type TextStyle,
+} from "react-native";
 
 type TextAlignValues = TextStyle["textAlign"];
 
@@ -8,6 +14,7 @@ type Props = {
   href: Href;
   width?: number;
   textAlignment?: TextAlignValues;
+  testID?: string;
 };
 
 export function NavButton({
@@ -15,21 +22,23 @@ export function NavButton({
   href,
   width,
   textAlignment = "center",
+  testID,
 }: Props) {
   return (
     <Link href={href} asChild>
       <Pressable
         accessibilityRole="link"
+        testID={testID}
         style={StyleSheet.flatten([
-          styles.button,
+          sharedStyles.control,
           width !== undefined && { width },
         ])}
       >
         <Text
-          style={StyleSheet.flatten([
+          style={[
             styles.text,
             textAlignment !== undefined && { textAlign: textAlignment },
-          ])}
+          ]}
         >
           {children}
         </Text>
@@ -39,13 +48,6 @@ export function NavButton({
 }
 
 const styles = StyleSheet.create({
-  button: {
-    padding: 8,
-    backgroundColor: "lightgray",
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "black",
-  },
   text: {
     color: "black",
     width: "100%",

@@ -1,6 +1,7 @@
 import type { YarnProfile, YarnWeightUnit } from "@/lib/domain";
 import { Picker } from "@react-native-picker/picker";
-import { TextInput } from "react-native";
+import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import { TextInput, View } from "react-native";
 import LabeledField from "../ui/LabeledField";
 import { MaterialMixEditor } from "../wizard/MaterialMixEditor";
 
@@ -11,9 +12,11 @@ type Props = {
 
 export function YarnProfileForm({ profile, onChange }: Props) {
   return (
-    <>
+    <View style={sharedStyles.column}>
       <LabeledField label="Manufacturer" required responsive>
         <TextInput
+          style={fieldControlStyle()}
+          accessibilityLabel="Manufacturer"
           value={profile.manufacturer}
           onChangeText={(text) => onChange({ ...profile, manufacturer: text })}
         />
@@ -21,6 +24,7 @@ export function YarnProfileForm({ profile, onChange }: Props) {
       <LabeledField label="Weight" required responsive>
         <Picker
           accessibilityLabel="Weight"
+          style={fieldControlStyle()}
           selectedValue={profile.weight}
           onValueChange={(itemValue) =>
             onChange({
@@ -39,6 +43,6 @@ export function YarnProfileForm({ profile, onChange }: Props) {
         materials={profile.materials}
         onChange={(materials) => onChange({ ...profile, materials })}
       />
-    </>
+    </View>
   );
 }

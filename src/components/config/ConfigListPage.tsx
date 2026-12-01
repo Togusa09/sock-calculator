@@ -1,8 +1,9 @@
 import { ConfigShell } from "@/components/config/ConfigShell";
+import { NavButton } from "@/components/ui/NavButton";
 import { useLibraryItems } from "@/hooks/UseLibraryItems";
 import type { LibraryItem, LibraryItemType } from "@/lib/library";
 import { sharedStyles } from "@/theme/styles";
-import { Href, Link } from "expo-router";
+import type { Href } from "expo-router";
 import { type ReactNode } from "react";
 import { FlatList, Text, View } from "react-native";
 
@@ -25,11 +26,7 @@ export function ConfigListPage<T>({
 
   return (
     <ConfigShell title={title}>
-      <Link href={`${basePath}/new` as Href} asChild>
-        <View>
-          <Text>Create new</Text>
-        </View>
-      </Link>
+      <NavButton href={`${basePath}/new` as Href}>Create new</NavButton>
       <View>
         {state.status === "loading" && <Text>Loading…</Text>}
         {state.status === "ready" && state.items.length === 0 && (
@@ -38,24 +35,26 @@ export function ConfigListPage<T>({
         {state.status === "ready" && state.items.length > 0 && (
           <FlatList
             data={sortByName(state.items)}
+            contentContainerStyle={sharedStyles.column}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <View style={sharedStyles.row}>
-                <View>
-                  <Text>{item.name}</Text>
+              <View style={[sharedStyles.card, sharedStyles.row]}>
+                <View style={sharedStyles.column}>
+                  <Text
+                    style={[sharedStyles.heading2, sharedStyles.leftAligned]}
+                  >
+                    {item.name}
+                  </Text>
                   <Text>{summarize(item.data)}</Text>
                 </View>
-                <Link
+                <NavButton
                   href={
                     `${basePath}/edit?id=${encodeURIComponent(item.id)}` as Href
                   }
                   testID={`edit-link-${item.id}`}
-                  asChild
                 >
-                  <View>
-                    <Text>Edit</Text>
-                  </View>
-                </Link>
+                  Edit
+                </NavButton>
               </View>
             )}
           />
