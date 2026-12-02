@@ -1,6 +1,8 @@
+import { Text } from "@/components/themed-text";
+import { useTheme } from "@/hooks/use-theme";
 import { sharedStyles } from "@/theme/styles";
 import { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export interface LabeledFieldProps {
   label?: string;
@@ -16,14 +18,13 @@ export default function LabeledField({
   required,
   error,
   testID,
-  responsive,
+  responsive = true,
   children,
 }: LabeledFieldProps) {
+  const theme = useTheme();
   return (
     <View style={styles.wrapper} testID={testID}>
-      <View
-        style={[styles.container, responsive && styles.responsiveContainer]}
-      >
+      <View style={responsive ? styles.container : styles.singleRowContainer}>
         {!!label && (
           <Text
             style={[
@@ -36,7 +37,10 @@ export default function LabeledField({
           >
             {label}
             {required && (
-              <Text style={styles.asterisk} aria-hidden>
+              <Text
+                style={[styles.asterisk, { color: theme.error }]}
+                aria-hidden
+              >
                 *
               </Text>
             )}
@@ -45,7 +49,7 @@ export default function LabeledField({
         {children}
       </View>
       {!!error && (
-        <Text style={styles.error} role="alert">
+        <Text style={[styles.error, { color: theme.error }]} role="alert">
           {error}
         </Text>
       )}
@@ -56,11 +60,12 @@ export default function LabeledField({
 const styles = StyleSheet.create({
   wrapper: {},
   container: {
-    ...sharedStyles.row,
+    ...sharedStyles.rowWrap,
     alignItems: "center",
   },
-  responsiveContainer: {
-    flexWrap: "wrap",
+  singleRowContainer: {
+    ...sharedStyles.row,
+    alignItems: "center",
   },
   responsiveLabel: {
     minWidth: 0,
@@ -68,10 +73,9 @@ const styles = StyleSheet.create({
     flexBasis: 180,
   },
   asterisk: {
-    color: "#ff4d4f",
+    fontWeight: "700",
   },
   error: {
-    color: "#ff4d4f",
     marginTop: 4,
   },
 });

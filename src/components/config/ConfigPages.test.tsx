@@ -1,8 +1,14 @@
-import { ConfigEditPage } from "@/components/config/ConfigEditPage";
+import {
+  ConfigEditPage,
+  ConfigEditor,
+} from "@/components/config/ConfigEditPage";
 import { ConfigListPage } from "@/components/config/ConfigListPage";
+import { ConfigShell } from "@/components/config/ConfigShell";
+import { NumberField } from "@/components/NumberField";
 import { saveItem } from "@/lib/library";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { act, Suspense } from "react";
+import { Text } from "react-native";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -46,6 +52,37 @@ function editPage(id: string) {
 // });
 
 describe("config pages", () => {
+  it("provides accessible links from the config shell", async () => {
+    await renderPage(
+      <ConfigShell title="Configuration">
+        <Text>Config content</Text>
+      </ConfigShell>,
+    );
+
+    expect(screen.getByRole("link", { name: "All configuration" })).toHaveProp(
+      "href",
+      "/config",
+    );
+    expect(screen.getByRole("link", { name: "Calculator" })).toHaveProp(
+      "href",
+      "/",
+    );
+  });
+
+  it("renders a unit-aware accessible measurement field", async () => {
+    await renderPage(
+      <NumberField
+        label="Foot length"
+        unit="metric"
+        value={25}
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Foot length/)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Foot length")).toHaveProp("value", "25");
+  });
+
   it("lists items with an edit link", async () => {
     const item = await saveItem("measurements", { size: 3 }, "Mine");
     await renderPage(
@@ -68,6 +105,28 @@ describe("config pages", () => {
       "href",
       `/config/foot-sizes/edit?id=${item.id}`,
     );
+  });
+
+  it("saves an item from an accessible button", async () => {
+    const name = "Editor for save";
+    const item = await saveItem("measurements", { size: 3 }, name);
+    const onSave = jest.fn();
+    await renderPage(
+      <ConfigEditor<Data>
+        type="measurements"
+        initialName={name}
+        initialData={{ size: 3 }}
+        exceptId={item.id}
+        indexHref="/config/foot-sizes"
+        validate={() => []}
+        renderFields={() => null}
+        onSave={onSave}
+      />,
+    );
+
+    fireEvent.press(screen.getByRole("button", { name: "Save" }));
+
+    expect(onSave).toHaveBeenCalledWith(name, { size: 3 });
   });
 
   it("shows not found with a link to the index for an unknown id", async () => {

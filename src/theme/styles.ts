@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/use-theme";
 import { StyleSheet } from "react-native";
 
 const gap = 8;
@@ -5,6 +6,14 @@ const gap = 8;
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
+    width: "100%",
+    gap,
+    paddingTop: gap,
+    paddingBottom: gap,
+  },
+  rowWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     width: "100%",
     gap,
     paddingTop: gap,
@@ -36,23 +45,35 @@ const styles = StyleSheet.create({
   },
   bordered: {
     borderWidth: 1,
-    borderColor: "black",
+    borderRadius: 4,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 4,
+    padding: 12,
+    gap,
+  },
+  control: {
+    padding: 8,
+    borderWidth: 1,
     borderRadius: 4,
   },
   label: {
     fontSize: 14,
     marginBottom: 6,
-    color: "#333",
     fontWeight: "500",
   },
   formLabel: {
     minWidth: 180,
   },
   formControl: {
-    minWidth: 220,
+    flexBasis: 220,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: "100%",
   },
   error: {
-    color: "#ff4d4f",
     fontWeight: "500",
   },
   title: {
@@ -60,43 +81,50 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 16,
     textAlign: "center",
-    color: "#333",
   },
   heading1: {
     fontSize: 20,
     marginBottom: 16,
     textAlign: "center",
-    color: "#333",
   },
   heading2: {
     fontSize: 18,
     marginBottom: 14,
     textAlign: "center",
-    color: "#333",
   },
 });
 
 export { styles as sharedStyles };
 
-export const fieldControlStyles = StyleSheet.create({
-  base: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    padding: 12,
-    borderRadius: 8,
-    fontSize: 16,
-    backgroundColor: "#fff",
-  },
-  error: {
-    borderColor: "#ff4d4f",
-    backgroundColor: "#fffbfe",
-  },
-});
+export function useThemeStyles() {
+  const theme = useTheme();
+  return {
+    ...styles,
+    bordered: [styles.bordered, { borderColor: theme.border }],
+    card: [
+      styles.card,
+      { borderColor: theme.border, backgroundColor: theme.panel },
+    ],
+    control: [
+      styles.control,
+      { borderColor: theme.border, backgroundColor: theme.panel },
+    ],
+    error: [styles.error, { color: theme.error }],
+  };
+}
 
-export function fieldControlStyle(hasError?: boolean) {
+export function useFieldControlStyle(hasError?: boolean) {
+  const theme = useTheme();
   return [
-    fieldControlStyles.base,
+    {
+      borderWidth: 1,
+      borderColor: hasError ? theme.error : theme.border,
+      padding: 12,
+      borderRadius: 8,
+      fontSize: 16,
+      backgroundColor: hasError ? theme.errorBackground : theme.inputBackground,
+      color: theme.textPrimary,
+    },
     styles.formControl,
-    hasError && fieldControlStyles.error,
   ];
 }

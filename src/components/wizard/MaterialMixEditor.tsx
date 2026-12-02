@@ -1,5 +1,6 @@
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
-import { Text, TextInput, View } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { StyleSheet, TextInput, View } from "react-native";
 import { BasicButton } from "../ui/BasicButton";
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export function MaterialMixEditor({ materials, onChange }: Props) {
+  const fieldControl = useFieldControlStyle();
   const total = materials.reduce((sum, item) => sum + item.percent, 0);
 
   function updateRow(index: number, update: Partial<MaterialComponent>) {
@@ -17,28 +19,23 @@ export function MaterialMixEditor({ materials, onChange }: Props) {
   }
 
   return (
-    <View testID="material-mix-editor">
+    <View testID="material-mix-editor" style={styles.materialMixContainer}>
       <Text>Material mix</Text>
+
       {materials.map((item, index) => (
         <View
           key={index}
           testID={`material-row-${index}`}
-          style={[
-            sharedStyles.row,
-            {
-              alignItems: "center",
-              padding: 8,
-            },
-          ]}
+          style={[styles.materialRow]}
         >
           <TextInput
-            style={fieldControlStyle()}
+            style={[styles.textField, fieldControl]}
             placeholder="Material name"
             value={item.material}
             onChangeText={(text) => updateRow(index, { material: text })}
           />
           <TextInput
-            style={fieldControlStyle()}
+            style={[styles.textField, fieldControl]}
             keyboardType="number-pad"
             placeholder="0"
             value={String(item.percent)}
@@ -46,7 +43,7 @@ export function MaterialMixEditor({ materials, onChange }: Props) {
               updateRow(index, { percent: Number(text) || 0 })
             }
           />
-          <Text>%</Text>
+          <Text style={styles.percent}>%</Text>
           {materials.length > 1 && (
             <BasicButton
               onPress={() => onChange(materials.filter((_, i) => i !== index))}
@@ -56,14 +53,17 @@ export function MaterialMixEditor({ materials, onChange }: Props) {
           )}
         </View>
       ))}
-      <BasicButton
-        onPress={() => onChange([...materials, { material: "", percent: 0 }])}
-      >
-        Add material
-      </BasicButton>
-      <Text>
-        Total: {total}%{total !== 100 ? " — must add up to 100%." : ""}
-      </Text>
+
+      <View style={[sharedStyles.rowWrap]}>
+        <BasicButton
+          onPress={() => onChange([...materials, { material: "", percent: 0 }])}
+        >
+          Add material
+        </BasicButton>
+        <Text style={styles.total}>
+          Total: {total}%{total !== 100 ? " — must add up to 100%." : ""}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -72,3 +72,43 @@ type MaterialComponent = {
   material: string;
   percent: number;
 };
+
+const styles = StyleSheet.create({
+  materialMixContainer: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 8,
+    marginTop: 16,
+    flexShrink: 1,
+    minWidth: 0,
+    padding: 4,
+    marginBottom: 4,
+  },
+  materialRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+    flexGrow: 1,
+    flexShrink: 1,
+
+    padding: 4,
+    marginBottom: 4,
+  },
+  textField: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 8,
+    height: 40,
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  percent: {
+    flexBasis: 1,
+    flexShrink: 0,
+  },
+  total: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+});

@@ -1,6 +1,6 @@
 import { FeatureToggle } from "@/components/FeatureToggle";
 import { ImportExportData } from "@/components/ImportExportData";
-import { fieldControlStyle, sharedStyles } from "@/theme/styles";
+import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 
 import { ResultsPanel } from "@/components/ResultsPanel";
@@ -26,10 +26,11 @@ import { useMemo, useRef, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type ScrollViewInstance,
 } from "react-native";
+import { Text } from "@/components/themed-text";
+import { useTheme } from "@/hooks/use-theme";
 import { useDataPersistence } from "../hooks/UseDataPersistence";
 
 const displayUnits = [
@@ -56,6 +57,8 @@ export default function Home() {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [targetY, setTargetY] = useState(0);
   const [wizardCompleted, setWizardCompleted] = useState(false);
+  const fieldControl = useFieldControlStyle();
+  const theme = useTheme();
 
   const handleScroll = () => {
     scrollViewRef.current?.scrollTo({
@@ -66,7 +69,11 @@ export default function Home() {
 
   return (
     <ScrollView
-      style={[styles.pageRoot, sharedStyles.container]}
+      style={[
+        styles.pageRoot,
+        sharedStyles.container,
+        { backgroundColor: theme.paper },
+      ]}
       ref={scrollViewRef}
     >
       <View>
@@ -84,7 +91,7 @@ export default function Home() {
         <LabeledField label="Display Unit" required>
           <Picker
             accessibilityLabel="Display Unit"
-            style={fieldControlStyle()}
+            style={[fieldControl, styles.fitPicker]}
             selectedValue={unit}
             onValueChange={(value) =>
               updateRecord({ displayUnit: value as DisplayUnit })
@@ -112,7 +119,7 @@ export default function Home() {
           onLoadedItemChange={setLoadedItem}
         />
 
-        <View style={sharedStyles.row}>
+        <View style={sharedStyles.rowWrap}>
           <FeatureToggle feature="config">
             {/* <Link href="/config" asChild>
             <Pressable accessibilityRole="link">
@@ -214,5 +221,12 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  pageRoot: { flex: 1, padding: 16, maxWidth: 600, alignSelf: "center" },
+  pageRoot: {
+    flex: 1,
+    width: "100%",
+    padding: 16,
+    maxWidth: 600,
+    alignSelf: "center",
+  },
+  fitPicker: { flexGrow: 1, minWidth: 150 },
 });

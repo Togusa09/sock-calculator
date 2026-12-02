@@ -10,10 +10,11 @@ import {
 } from "@/lib/domain";
 import { deleteYarnProfile, LibraryItem } from "@/lib/library";
 import { validateYarnProfile } from "@/lib/validation";
-import { fieldControlStyle } from "@/theme/styles";
+import { Text } from "@/components/themed-text";
+import { useFieldControlStyle } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 
@@ -29,6 +30,7 @@ type Props = {
 export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const errors = validateYarnProfile(profile);
+  const fieldControl = useFieldControlStyle();
 
   function handleDelete(id: string) {
     deleteYarnProfile(id);
@@ -58,7 +60,7 @@ export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
       <View testID="yarn-manufacturer-field">
         <LabeledField label="Manufacturer" required responsive>
           <TextInput
-            style={fieldControlStyle()}
+            style={fieldControl}
             value={profile.manufacturer}
             onChangeText={(text) => onChange({ manufacturer: text })}
           />
@@ -67,7 +69,7 @@ export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
       <View testID="yarn-weight-field">
         <LabeledField label="Weight" responsive>
           <Picker
-            style={fieldControlStyle()}
+            style={fieldControl}
             selectedValue={profile.weight}
             onValueChange={(weight) =>
               onChange({ weight: weight as YarnWeightUnit })

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { useFieldControlStyle } from "@/theme/styles";
+import { Text, TextInput } from "react-native";
 import LabeledField from "./LabeledField";
 
 (
@@ -7,6 +8,11 @@ import LabeledField from "./LabeledField";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("LabeledField", () => {
+  function FieldControl() {
+    const style = useFieldControlStyle();
+    return <TextInput testID="manufacturer-control" style={style} />;
+  }
+
   test("renders label and arbitrary control", async () => {
     await render(
       <LabeledField label="Weight">
@@ -27,23 +33,42 @@ describe("LabeledField", () => {
     expect(screen.getByText("Too short")).toBeTruthy();
   });
 
-  test("wraps only when responsive layout is enabled", async () => {
+  test("wraps by default but can preserve a single row", async () => {
     await render(
       <>
         <LabeledField label="Default">
           <Text>default control</Text>
         </LabeledField>
-        <LabeledField label="Responsive" responsive>
-          <Text>responsive control</Text>
+        <LabeledField label="Single row" responsive={false}>
+          <Text>single row control</Text>
         </LabeledField>
       </>,
     );
 
-    expect(screen.getByText("Default").parent).not.toHaveStyle({
+    expect(screen.getByText("Default").parent).toHaveStyle({
       flexWrap: "wrap",
     });
-    expect(screen.getByText("Responsive").parent).toHaveStyle({
+    expect(screen.getByText("Default")).toHaveStyle({
+      minWidth: 0,
+      flexBasis: 180,
+    });
+    expect(screen.getByText("Single row").parent).not.toHaveStyle({
       flexWrap: "wrap",
+    });
+  });
+
+  test("allows shared form controls to shrink within their field", async () => {
+    await render(
+      <LabeledField label="Manufacturer">
+        <FieldControl />
+      </LabeledField>,
+    );
+
+    expect(screen.getByTestId("manufacturer-control")).toHaveStyle({
+      flexBasis: 220,
+      flexShrink: 1,
+      minWidth: 0,
+      maxWidth: "100%",
     });
   });
 });
