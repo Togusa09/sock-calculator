@@ -29,6 +29,7 @@ import {
   View,
   type ScrollViewInstance,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { useDataPersistence } from "../hooks/UseDataPersistence";
@@ -68,159 +69,167 @@ export default function Home() {
   };
 
   return (
-    <ScrollView
-      style={[
-        styles.pageRoot,
-        sharedStyles.container,
-        { backgroundColor: theme.paper },
-      ]}
-      ref={scrollViewRef}
+    <SafeAreaView
+      edges={["left", "right", "bottom"]}
+      style={[styles.safeArea, { backgroundColor: theme.paper }]}
     >
-      <View>
-        <Text style={sharedStyles.title}>
-          Sock calculator
-          {loadedItem && (
-            <Text>
-              {" "}
-              — {loadedItem.name}
-              {loadedItem.dirty ? " (edited)" : ""}
-            </Text>
-          )}
-        </Text>
+      <ScrollView
+        style={[
+          styles.pageRoot,
+          sharedStyles.container,
+          { backgroundColor: theme.paper },
+        ]}
+        ref={scrollViewRef}
+      >
+        <View>
+          <Text style={sharedStyles.title}>
+            Sock calculator
+            {loadedItem && (
+              <Text>
+                {" "}
+                — {loadedItem.name}
+                {loadedItem.dirty ? " (edited)" : ""}
+              </Text>
+            )}
+          </Text>
 
-        <LabeledField label="Display Unit" required>
-          <Picker
-            accessibilityLabel="Display Unit"
-            style={[fieldControl, styles.fitPicker]}
-            selectedValue={unit}
-            onValueChange={(value) =>
-              updateRecord({ displayUnit: value as DisplayUnit })
-            }
-          >
-            {displayUnits.map((f) => (
-              <Picker.Item key={f.value} label={f.label} value={f.value} />
-            ))}
-          </Picker>
-        </LabeledField>
+          <LabeledField label="Display Unit" required>
+            <Picker
+              accessibilityLabel="Display Unit"
+              style={[fieldControl, styles.fitPicker]}
+              selectedValue={unit}
+              onValueChange={(value) =>
+                updateRecord({ displayUnit: value as DisplayUnit })
+              }
+            >
+              {displayUnits.map((f) => (
+                <Picker.Item key={f.value} label={f.label} value={f.value} />
+              ))}
+            </Picker>
+          </LabeledField>
 
-        <SavedItemsControl
-          type="project"
-          data={record}
-          defaultData={DEFAULT_RECORD}
-          onLoad={(loaded) => {
-            const validationErrors = validateRecord(loaded);
-            if (validationErrors.length > 0) {
-              setMessage(validationErrors[0]);
-              return;
-            }
-            setRecord(loaded);
-            setMessage("Project loaded.");
-          }}
-          onLoadedItemChange={setLoadedItem}
-        />
+          <SavedItemsControl
+            type="project"
+            data={record}
+            defaultData={DEFAULT_RECORD}
+            onLoad={(loaded) => {
+              const validationErrors = validateRecord(loaded);
+              if (validationErrors.length > 0) {
+                setMessage(validationErrors[0]);
+                return;
+              }
+              setRecord(loaded);
+              setMessage("Project loaded.");
+            }}
+            onLoadedItemChange={setLoadedItem}
+          />
 
-        <View style={sharedStyles.rowWrap}>
-          <FeatureToggle feature="config">
-            {/* <Link href="/config" asChild>
+          <View style={sharedStyles.rowWrap}>
+            <FeatureToggle feature="config">
+              {/* <Link href="/config" asChild>
             <Pressable accessibilityRole="link">
               <Text>Edit Configuration</Text>
             </Pressable>
           </Link> */}
-            <NavButton href="/config">Edit Configuration</NavButton>
-          </FeatureToggle>
+              <NavButton href="/config">Edit Configuration</NavButton>
+            </FeatureToggle>
 
-          <ImportExportData
-            onImported={(data) => setRecord(data)}
-            onError={() => {}}
-            onExported={() => {}}
-          />
+            <ImportExportData
+              onImported={(data) => setRecord(data)}
+              onError={() => {}}
+              onExported={() => {}}
+            />
+          </View>
         </View>
-      </View>
 
-      {message !== "" && <Text accessibilityRole="text">{message}</Text>}
+        {message !== "" && <Text accessibilityRole="text">{message}</Text>}
 
-      <View>
-        <Wizard
-          canAdvance={() => true}
-          onFinish={() => {
-            //setMessage("Wizard completed.");
-            setWizardCompleted(true);
-            handleScroll();
+        <View>
+          <Wizard
+            canAdvance={() => true}
+            onFinish={() => {
+              //setMessage("Wizard completed.");
+              setWizardCompleted(true);
+              handleScroll();
+            }}
+          >
+            <WizardStep
+              id="foot"
+              label="Foot Measurements"
+              component={
+                <FootMeasurements
+                  measurements={record.measurements}
+                  unit={unit}
+                  onChange={updateMeasurements}
+                />
+              }
+            />
+            <WizardStep
+              id="yarn"
+              label="Yarn Profile"
+              component={
+                <YarnProfile
+                  profile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
+                  profileId={record.yarnProfileId}
+                  onChange={(update) =>
+                    updateRecord({
+                      yarnProfile: {
+                        ...(record.yarnProfile ?? DEFAULT_YARN_PROFILE),
+                        ...update,
+                      },
+                    })
+                  }
+                  onSelect={(yarnProfile, yarnProfileId) =>
+                    updateRecord({ yarnProfile, yarnProfileId })
+                  }
+                />
+              }
+            />
+            <WizardStep
+              id="tension"
+              label="Yarn Tension"
+              component={
+                <YarnTension
+                  tension={record.tension}
+                  yarnProfile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
+                  yarnProfileId={record.yarnProfileId}
+                  onChange={updateTension}
+                />
+              }
+            />
+            <WizardStep
+              id="construction"
+              label="Construction"
+              component={
+                <Construction
+                  construction={record.construction}
+                  tensionNegativeEase={record.tension.negativeEasePercent}
+                  onChange={updateConstruction}
+                />
+              }
+            />
+          </Wizard>
+        </View>
+
+        {/* Marker for top of results panel */}
+        <View
+          onLayout={(event) => {
+            const layout = event.nativeEvent.layout;
+            setTargetY(layout.y);
           }}
-        >
-          <WizardStep
-            id="foot"
-            label="Foot Measurements"
-            component={
-              <FootMeasurements
-                measurements={record.measurements}
-                unit={unit}
-                onChange={updateMeasurements}
-              />
-            }
-          />
-          <WizardStep
-            id="yarn"
-            label="Yarn Profile"
-            component={
-              <YarnProfile
-                profile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
-                profileId={record.yarnProfileId}
-                onChange={(update) =>
-                  updateRecord({
-                    yarnProfile: {
-                      ...(record.yarnProfile ?? DEFAULT_YARN_PROFILE),
-                      ...update,
-                    },
-                  })
-                }
-                onSelect={(yarnProfile, yarnProfileId) =>
-                  updateRecord({ yarnProfile, yarnProfileId })
-                }
-              />
-            }
-          />
-          <WizardStep
-            id="tension"
-            label="Yarn Tension"
-            component={
-              <YarnTension
-                tension={record.tension}
-                yarnProfile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
-                yarnProfileId={record.yarnProfileId}
-                onChange={updateTension}
-              />
-            }
-          />
-          <WizardStep
-            id="construction"
-            label="Construction"
-            component={
-              <Construction
-                construction={record.construction}
-                tensionNegativeEase={record.tension.negativeEasePercent}
-                onChange={updateConstruction}
-              />
-            }
-          />
-        </Wizard>
-      </View>
-
-      {/* Marker for top of results panel */}
-      <View
-        onLayout={(event) => {
-          const layout = event.nativeEvent.layout;
-          setTargetY(layout.y);
-        }}
-      ></View>
-      {wizardCompleted && (
-        <ResultsPanel result={result} unit={unit} validation={errors} />
-      )}
-    </ScrollView>
+        ></View>
+        {wizardCompleted && (
+          <ResultsPanel result={result} unit={unit} validation={errors} />
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   pageRoot: {
     flex: 1,
     width: "100%",

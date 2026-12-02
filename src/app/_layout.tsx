@@ -4,6 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import "../global.css";
+import "../safe-area.css";
 
 // SplashScreen.preventAutoHideAsync();
 
