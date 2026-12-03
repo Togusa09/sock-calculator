@@ -76,9 +76,9 @@ export default function Home() {
       <ScrollView
         style={[
           styles.pageRoot,
-          sharedStyles.container,
           { backgroundColor: theme.paper },
         ]}
+        contentContainerStyle={[sharedStyles.container, styles.pageContent]}
         ref={scrollViewRef}
       >
         <View>
@@ -234,9 +234,12 @@ const styles = StyleSheet.create({
   pageRoot: {
     flex: 1,
     width: "100%",
-    padding: 16,
+  },
+  pageContent: {
+    width: "100%",
     maxWidth: 600,
     alignSelf: "center",
+    padding: 16,
   },
   fitPicker: { flexGrow: 1, minWidth: 150 },
 });
