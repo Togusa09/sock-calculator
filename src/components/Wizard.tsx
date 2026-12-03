@@ -181,18 +181,31 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
         accessibilityLabel="Wizard steps"
       >
         {steps.map((step, index) => {
+          const active = index === activeIndex;
           const disabled = index > furthestIndex;
           return (
             <Pressable
               key={step.id}
               accessibilityRole="button"
               accessibilityLabel={`Step ${index + 1}: ${step.label}`}
-              accessibilityState={{ selected: index === activeIndex, disabled }}
+              accessibilityState={{ selected: active, disabled }}
               disabled={disabled}
               onPress={() => navigate(index)}
-              style={[styles.progressStep, { borderColor: theme.border }]}
+              style={[
+                styles.progressStep,
+                {
+                  borderColor: active ? theme.sage : theme.border,
+                  backgroundColor: active ? theme.sage : theme.panel,
+                  borderWidth: active ? 2 : 1,
+                },
+              ]}
             >
-              <Text>
+              <Text
+                style={{
+                  color: active ? theme.textSecondary : theme.textPrimary,
+                  fontWeight: active ? "700" : "400",
+                }}
+              >
                 {index + 1}. {step.label}
               </Text>
             </Pressable>
@@ -265,12 +278,13 @@ const styles = StyleSheet.create({
   },
   progress: {
     ...sharedStyles.row,
+    width: undefined,
   },
   progressStep: {
+    flexShrink: 0,
     padding: 8,
     borderWidth: 1,
     borderRadius: 4,
-    // A border or background can distinguish the selected step.
   },
   content: {
     // A background or border can frame the active step.

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { act, useState } from "react";
-import { Platform, Text, TextInput } from "react-native";
+import { Platform, StyleSheet, Text, TextInput } from "react-native";
 import {
   Wizard,
   WizardStep,
@@ -101,6 +101,27 @@ afterEach(() => {
 });
 
 describe("Wizard", () => {
+  it("highlights the active step and keeps the step strip horizontally scrollable", async () => {
+    await render(<ExampleWizard />);
+
+    const stepStrip = screen.getByLabelText("Wizard steps");
+    const progressStyle = StyleSheet.flatten(
+      stepStrip.props.contentContainerStyle,
+    );
+    const activeStep = screen.getByRole("button", {
+      name: "Step 1: First",
+      selected: true,
+    });
+
+    expect(stepStrip.props.horizontal).toBe(true);
+    expect(progressStyle.width).toBeUndefined();
+    expect(StyleSheet.flatten(activeStep.props.style)).toMatchObject({
+      flexShrink: 0,
+      borderWidth: 2,
+    });
+    expect(screen.getByText("1. First")).toHaveStyle({ fontWeight: "700" });
+  });
+
   it("navigates with buttons, preserves local state, and exposes only the active step", async () => {
     jest.replaceProperty(Platform, "OS", "web");
     await render(<ExampleWizard />);
