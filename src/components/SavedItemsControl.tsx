@@ -1,3 +1,5 @@
+import { Text } from "@/components/themed-text";
+import { useTheme } from "@/hooks/use-theme";
 import {
   deleteItem,
   listItems,
@@ -7,9 +9,7 @@ import {
   type LibraryItemType,
 } from "@/lib/library";
 import { camelToDescription } from "@/lib/stringFormatting";
-import { Text } from "@/components/themed-text";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
-import { useTheme } from "@/hooks/use-theme";
+import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
 import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
@@ -151,7 +151,7 @@ export function SavedItemsControl<T>({
   return (
     <View>
       {/* Saved Items Control Heading */}
-      <View style={sharedStyles.rowWrap}>
+      <View style={[sharedStyles.rowWrap, styles.buttonRow]}>
         <BasicButton
           onPress={handleNew}
         >{`New ${camelToDescription(type)}`}</BasicButton>
@@ -271,6 +271,9 @@ export function SavedItemsControl<T>({
 }
 
 const styles = StyleSheet.create({
+  buttonRow: {
+    alignItems: "flex-start",
+  },
   centeredView: {
     flex: 1,
     justifyContent: "center",

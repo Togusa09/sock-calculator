@@ -1,6 +1,6 @@
 import { Text } from "@/components/themed-text";
 import { useThemeStyles } from "@/theme/styles";
-import { Pressable, StyleSheet, type TextStyle } from "react-native";
+import { Pressable, type TextStyle } from "react-native";
 
 type TextAlignValues = TextStyle["textAlign"];
 
@@ -25,31 +25,9 @@ export function BasicButton({
       accessibilityRole="button"
       testID={testID}
       onPress={() => onPress()}
-      style={[
-        themedStyles.control,
-        styles.button,
-        width !== undefined && { width },
-      ]}
+      style={[themedStyles.control, width !== undefined && { width }]}
     >
-      <Text
-        style={[
-          styles.text,
-          textAlignment !== undefined && { textAlign: textAlignment },
-        ]}
-      >
-        {children}
-      </Text>
+      <Text style={{ textAlign: textAlignment }}>{children}</Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    marginTop: "auto",
-    marginBottom: "auto",
-  },
-  text: {
-    // width: "100%",
-    flexGrow: 1,
-  },
-});
