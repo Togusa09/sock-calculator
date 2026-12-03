@@ -148,7 +148,6 @@ export default function Home() {
           <Wizard
             canAdvance={() => true}
             onFinish={() => {
-              //setMessage("Wizard completed.");
               setWizardCompleted(true);
               handleScroll();
             }}
@@ -217,10 +216,12 @@ export default function Home() {
             const layout = event.nativeEvent.layout;
             setTargetY(layout.y);
           }}
-        ></View>
-        {wizardCompleted && (
+        >
+          {wizardCompleted && (
           <ResultsPanel result={result} unit={unit} validation={errors} />
         )}
+        </View>
+
       </ScrollView>
     </SafeAreaView>
   );

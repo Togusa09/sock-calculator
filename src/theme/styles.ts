@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   container: {
     // flex: 1,
     padding: gap,
+    marginBottom: gap,
   },
   bordered: {
     borderWidth: 1,
