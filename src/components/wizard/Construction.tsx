@@ -2,31 +2,38 @@ import {
   SavedItemsControl,
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
+import { Text } from "@/components/themed-text";
 import LabeledField from "@/components/ui/LabeledField";
 import {
-  CuffStyle,
+  DEFAULT_CUFF_LENGTH_CM,
+  DEFAULT_LEG_LENGTH_CM,
   DEFAULT_RECORD,
-  HeelStyle,
-  Ribbing,
-  ToeStyle,
+  withConstructionLengthDefaults,
   type ConstructionOptions,
+  type CuffStyle,
+  type DisplayUnit,
+  type HeelStyle,
+  type Ribbing,
+  type ToeStyle,
 } from "@/lib/domain";
-import { Text } from "@/components/themed-text";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 import { Switch, TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
+import { MeasurementInput } from "./FootMeasurements";
 
 type Props = {
   construction: ConstructionOptions;
+  unit: DisplayUnit;
   tensionNegativeEase: number;
   onChange: (update: Partial<ConstructionOptions>) => void;
 };
 
 export function Construction({
   construction,
+  unit,
   tensionNegativeEase,
   onChange,
 }: Props) {
@@ -45,7 +52,7 @@ export function Construction({
           type="construction"
           data={construction}
           defaultData={DEFAULT_RECORD.construction}
-          onLoad={onChange}
+          onLoad={(loaded) => onChange(withConstructionLengthDefaults(loaded))}
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>
@@ -53,14 +60,41 @@ export function Construction({
         <Picker
           style={fieldControl}
           selectedValue={construction.cuffStyle}
-          onValueChange={(cuffStyle) =>
-            onChange({ cuffStyle: cuffStyle as CuffStyle })
-          }
+          testID="construction-cuff-style"
+          onValueChange={(cuffStyle) => {
+            const nextStyle = cuffStyle as CuffStyle;
+            const cuffLengthCm =
+              construction.cuffLengthCm ===
+              DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
+                ? DEFAULT_CUFF_LENGTH_CM[nextStyle]
+                : construction.cuffLengthCm;
+            onChange({ cuffStyle: nextStyle, cuffLengthCm });
+          }}
         >
           <Picker.Item label="Ribbed cuff" value="ribbed" />
           <Picker.Item label="Folded cuff" value="folded" />
         </Picker>
       </LabeledField>
+
+      <MeasurementInput
+        label="Cuff length"
+        value={construction.cuffLengthCm}
+        unit={unit}
+        required
+        defaultValue={DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]}
+        onChange={(cuffLengthCm) =>
+          onChange({ cuffLengthCm: cuffLengthCm ?? 0 })
+        }
+      />
+
+      <MeasurementInput
+        label="Leg length"
+        value={construction.legLengthCm}
+        unit={unit}
+        required
+        defaultValue={DEFAULT_LEG_LENGTH_CM}
+        onChange={(legLengthCm) => onChange({ legLengthCm: legLengthCm ?? 0 })}
+      />
 
       {construction.cuffStyle === "ribbed" && (
         <View testID="construction-ribbing-field">

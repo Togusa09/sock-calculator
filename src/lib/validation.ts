@@ -1,4 +1,9 @@
-import type { CalculatorRecord, Measurements, YarnProfile } from "./domain";
+import {
+  withConstructionLengthDefaults,
+  type CalculatorRecord,
+  type Measurements,
+  type YarnProfile,
+} from "./domain";
 
 const WEIGHTS = ["fingering", "DK", "worsted"];
 
@@ -45,6 +50,16 @@ export function validateRecord(record: CalculatorRecord): string[] {
     record.tension.negativeEasePercent >= 100
   )
     errors.push("Negative ease must be between 0 and 99%.");
+  if (
+    !Number.isFinite(record.construction.cuffLengthCm) ||
+    record.construction.cuffLengthCm <= 0
+  )
+    errors.push("Cuff length must be greater than zero.");
+  if (
+    !Number.isFinite(record.construction.legLengthCm) ||
+    record.construction.legLengthCm <= 0
+  )
+    errors.push("Leg length must be greater than zero.");
   if (record.yarnProfile)
     errors.push(...validateYarnProfile(record.yarnProfile));
   return errors;
@@ -54,7 +69,11 @@ export function parseImportedRecord(value: string): CalculatorRecord {
   const parsed: unknown = JSON.parse(value);
   if (!parsed || typeof parsed !== "object" || !("schemaVersion" in parsed))
     throw new Error("The selected file is not a sock calculator record.");
-  const record = parsed as CalculatorRecord;
+  const importedRecord = parsed as CalculatorRecord;
+  const record: CalculatorRecord = {
+    ...importedRecord,
+    construction: withConstructionLengthDefaults(importedRecord.construction),
+  };
   const errors = validateRecord(record);
   if (errors.length > 0) throw new Error(errors[0]);
   return record;

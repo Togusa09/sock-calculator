@@ -1,6 +1,6 @@
 import { FeatureToggle } from "@/components/FeatureToggle";
 import { ImportExportData } from "@/components/ImportExportData";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 
 import { ResultsPanel } from "@/components/ResultsPanel";
@@ -8,6 +8,7 @@ import {
   SavedItemsControl,
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
+import { Text } from "@/components/themed-text";
 import LabeledField from "@/components/ui/LabeledField";
 import { NavButton } from "@/components/ui/NavButton";
 import { Wizard, WizardStep } from "@/components/Wizard";
@@ -15,11 +16,13 @@ import { Construction } from "@/components/wizard/Construction";
 import { FootMeasurements } from "@/components/wizard/FootMeasurements";
 import { YarnProfile } from "@/components/wizard/YarnProfile";
 import { YarnTension } from "@/components/wizard/YarnTension";
+import { useTheme } from "@/hooks/use-theme";
 import { calculateStitches } from "@/lib/calculations";
 import {
   DEFAULT_RECORD,
   DEFAULT_YARN_PROFILE,
   DisplayUnit,
+  withConstructionLengthDefaults,
 } from "@/lib/domain";
 import { validateRecord } from "@/lib/validation";
 import { useMemo, useRef, useState } from "react";
@@ -30,8 +33,6 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "@/components/themed-text";
-import { useTheme } from "@/hooks/use-theme";
 import { useDataPersistence } from "../hooks/UseDataPersistence";
 
 const displayUnits = [
@@ -74,10 +75,7 @@ export default function Home() {
       style={[styles.safeArea, { backgroundColor: theme.paper }]}
     >
       <ScrollView
-        style={[
-          styles.pageRoot,
-          { backgroundColor: theme.paper },
-        ]}
+        style={[styles.pageRoot, { backgroundColor: theme.paper }]}
         contentContainerStyle={[sharedStyles.container, styles.pageContent]}
         ref={scrollViewRef}
       >
@@ -113,12 +111,18 @@ export default function Home() {
             data={record}
             defaultData={DEFAULT_RECORD}
             onLoad={(loaded) => {
-              const validationErrors = validateRecord(loaded);
+              const normalized = {
+                ...loaded,
+                construction: withConstructionLengthDefaults(
+                  loaded.construction,
+                ),
+              };
+              const validationErrors = validateRecord(normalized);
               if (validationErrors.length > 0) {
                 setMessage(validationErrors[0]);
                 return;
               }
-              setRecord(loaded);
+              setRecord(normalized);
               setMessage("Project loaded.");
             }}
             onLoadedItemChange={setLoadedItem}
@@ -126,11 +130,6 @@ export default function Home() {
 
           <View style={sharedStyles.rowWrap}>
             <FeatureToggle feature="config">
-              {/* <Link href="/config" asChild>
-            <Pressable accessibilityRole="link">
-              <Text>Edit Configuration</Text>
-            </Pressable>
-          </Link> */}
               <NavButton href="/config">Edit Configuration</NavButton>
             </FeatureToggle>
 
@@ -202,6 +201,7 @@ export default function Home() {
               component={
                 <Construction
                   construction={record.construction}
+                  unit={unit}
                   tensionNegativeEase={record.tension.negativeEasePercent}
                   onChange={updateConstruction}
                 />
@@ -218,10 +218,9 @@ export default function Home() {
           }}
         >
           {wizardCompleted && (
-          <ResultsPanel result={result} unit={unit} validation={errors} />
-        )}
+            <ResultsPanel result={result} unit={unit} validation={errors} />
+          )}
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );

@@ -9,9 +9,18 @@ import {
 } from "@/lib/domain";
 import { fromCentimetres, toCentimetres } from "@/lib/units";
 import { Text } from "@/components/themed-text";
-import { useFieldControlStyle } from "@/theme/styles";
+import {
+  useFieldControlStyle,
+  useThemeStyles,
+} from "@/theme/styles";
 import { useState } from "react";
-import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 import LabeledUnitField from "../ui/LabeledUnitField";
@@ -21,33 +30,65 @@ type MeasurementInputProps = {
   unit: DisplayUnit;
   value: number | undefined;
   required?: boolean;
+  defaultValue?: number;
   onChange: (value: number | undefined) => void;
 };
 
-function MeasurementInput({
+function MeasurementInputReset({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  const themedStyles = useThemeStyles();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Reset ${label.toLowerCase()} to default`}
+      onPress={onPress}
+      style={themedStyles.control}
+    >
+      <Text>Reset</Text>
+    </Pressable>
+  );
+}
+
+export function MeasurementInput({
   label,
   unit,
   value,
   required,
+  defaultValue,
   onChange,
 }: MeasurementInputProps) {
   const fieldControl = useFieldControlStyle();
   return (
-    <LabeledUnitField label={label} unit={unit} required={required} responsive>
-      <TextInput
-        style={[fieldControl, styles.measurementControl]}
-        accessibilityLabel={label}
-        aria-required={required}
-        value={
-          value === undefined
-            ? ""
-            : String(Number(fromCentimetres(value, unit).toFixed(2)))
-        }
-        onChangeText={(text) =>
-          onChange(text === "" ? undefined : toCentimetres(Number(text), unit))
-        }
-      />
-    </LabeledUnitField>
+    <>
+      <LabeledUnitField label={label} unit={unit} required={required} responsive>
+        <TextInput
+          style={[fieldControl, styles.measurementControl]}
+          accessibilityLabel={label}
+          aria-required={required}
+          value={
+            value === undefined
+              ? ""
+              : String(Number(fromCentimetres(value, unit).toFixed(2)))
+          }
+          onChangeText={(text) =>
+            onChange(
+              text === "" ? undefined : toCentimetres(Number(text), unit),
+            )
+          }
+        />
+      </LabeledUnitField>
+      {defaultValue !== undefined && value !== defaultValue && (
+        <MeasurementInputReset
+          label={label}
+          onPress={() => onChange(defaultValue)}
+        />
+      )}
+    </>
   );
 }
 

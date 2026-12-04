@@ -119,15 +119,52 @@ describe("fit stage", () => {
 });
 
 describe("construction definitions", () => {
-  it("calculates folded cuffs independently from ribbed cuffs", () => {
+  it("uses the configured cuff length for ribbed and folded styles", () => {
     const ribbed = calculateStitches(DEFAULT_RECORD);
     const folded = calculateStitches({
       ...DEFAULT_RECORD,
-      construction: { ...DEFAULT_RECORD.construction, cuffStyle: "folded" },
+      construction: {
+        ...DEFAULT_RECORD.construction,
+        cuffStyle: "folded",
+        cuffLengthCm: 6,
+      },
     });
 
     expect(ribbed.sections.cuff.lengthCm).toBe(5);
     expect(folded.sections.cuff.lengthCm).toBe(6);
+  });
+
+  it("uses configured cuff and fixed leg lengths", () => {
+    const record: CalculatorRecord = {
+      ...DEFAULT_RECORD,
+      measurements: {
+        ...DEFAULT_RECORD.measurements,
+        ankleCircumferenceCm: 10,
+        highCalfCircumferenceCm: 40,
+      },
+      construction: {
+        ...DEFAULT_RECORD.construction,
+        cuffLengthCm: 7.5,
+        legLengthCm: 12,
+      },
+    };
+
+    const result = calculateStitches(record);
+
+    expect(result.sections.cuff.lengthCm).toBe(7.5);
+    expect(result.sections.leg.lengthCm).toBe(12);
+    expect(result.sections.cuff.rows).toBe(32);
+    expect(result.sections.leg.rows).toBe(50);
+  });
+
+  it("calculates cuff and leg rows from current row gauge", () => {
+    const result = calculateStitches({
+      ...DEFAULT_RECORD,
+      tension: { ...DEFAULT_RECORD.tension, rowsPer10Cm: 41 },
+    });
+
+    expect(result.sections.cuff.rows).toBe(21);
+    expect(result.sections.leg.rows).toBe(33);
   });
 
   it("selects afterthought and short-row heel definitions", () => {

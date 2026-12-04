@@ -12,8 +12,8 @@ type Props = {
 export function CompactResults({ result, errors }: Props) {
   const { sections } = result;
   const rows: [string, string][] = [
-    ["Cuff", `${sections.cuff.stitches} sts`],
-    ["Leg", `${sections.leg.stitches} sts`],
+    ["Cuff", `${sections.cuff.stitches} sts, ${sections.cuff.rows} rows`],
+    ["Leg", `${sections.leg.stitches} sts, ${sections.leg.rows} rows`],
     ["Heel", `${sections.heel.stitches} sts`],
     ["Foot", `${sections.foot.stitches} sts`],
     ["Toe", `${sections.toe.finalStitches} sts`],

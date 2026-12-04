@@ -39,10 +39,12 @@ function SectionRow({
   label,
   detail,
   stitches,
+  rows,
 }: {
   label: string;
   detail: string;
   stitches: number;
+  rows?: number;
 }) {
   return (
     <View style={styles.sectionRow}>
@@ -50,7 +52,9 @@ function SectionRow({
         <Text>{label}</Text>
         <Text>{detail}</Text>
       </View>
-      <Text style={styles.sectionStitches}>{stitches} sts</Text>
+      <Text style={styles.sectionStitches}>
+        {stitches} sts{rows === undefined ? "" : ` / ${rows} rows`}
+      </Text>
     </View>
   );
 }
@@ -135,13 +139,18 @@ export function ResultsPanel({ result, unit, validation }: Props) {
         </Text>
         <SectionRow
           label="Cuff"
-          detail={sections.cuff.detail}
+          detail={`${sections.cuff.detail} (${formatMeasurement(
+            sections.cuff.lengthCm,
+            unit,
+          )} working length)`}
           stitches={sections.cuff.stitches}
+          rows={sections.cuff.rows}
         />
         <SectionRow
           label="Leg"
           detail={`${formatMeasurement(sections.leg.lengthCm, unit)} working length`}
           stitches={sections.leg.stitches}
+          rows={sections.leg.rows}
         />
         <SectionRow
           label="Heel"
