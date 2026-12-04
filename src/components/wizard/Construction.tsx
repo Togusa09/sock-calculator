@@ -5,8 +5,8 @@ import {
 import { Text } from "@/components/themed-text";
 import LabeledField from "@/components/ui/LabeledField";
 import {
-  DEFAULT_CUFF_LENGTH_CM,
-  DEFAULT_LEG_LENGTH_CM,
+  DEFAULT_CUFF_LENGTH_MM,
+  DEFAULT_LEG_LENGTH_MM,
   DEFAULT_RECORD,
   withConstructionLengthDefaults,
   type ConstructionOptions,
@@ -63,12 +63,12 @@ export function Construction({
           testID="construction-cuff-style"
           onValueChange={(cuffStyle) => {
             const nextStyle = cuffStyle as CuffStyle;
-            const cuffLengthCm =
-              construction.cuffLengthCm ===
-              DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
-                ? DEFAULT_CUFF_LENGTH_CM[nextStyle]
-                : construction.cuffLengthCm;
-            onChange({ cuffStyle: nextStyle, cuffLengthCm });
+            const cuffLengthMm =
+              construction.cuffLengthMm ===
+              DEFAULT_CUFF_LENGTH_MM[construction.cuffStyle]
+                ? DEFAULT_CUFF_LENGTH_MM[nextStyle]
+                : construction.cuffLengthMm;
+            onChange({ cuffStyle: nextStyle, cuffLengthMm });
           }}
         >
           <Picker.Item label="Ribbed cuff" value="ribbed" />
@@ -78,22 +78,24 @@ export function Construction({
 
       <MeasurementInput
         label="Cuff length"
-        value={construction.cuffLengthCm}
+        value={construction.cuffLengthMm}
         unit={unit}
         required
-        defaultValue={DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]}
-        onChange={(cuffLengthCm) =>
-          onChange({ cuffLengthCm: cuffLengthCm ?? 0 })
+        defaultValue={DEFAULT_CUFF_LENGTH_MM[construction.cuffStyle]}
+        onChange={(cuffLengthMm) =>
+          onChange({ cuffLengthMm: cuffLengthMm ?? 0 })
         }
       />
 
       <MeasurementInput
         label="Leg length"
-        value={construction.legLengthCm}
+        value={construction.legLengthMm}
         unit={unit}
         required
-        defaultValue={DEFAULT_LEG_LENGTH_CM}
-        onChange={(legLengthCm) => onChange({ legLengthCm: legLengthCm ?? 0 })}
+        defaultValue={DEFAULT_LEG_LENGTH_MM}
+        onChange={(legLengthMm) =>
+          onChange({ legLengthMm: legLengthMm ?? 0 })
+        }
       />
 
       {construction.cuffStyle === "ribbed" && (

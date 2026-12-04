@@ -22,38 +22,38 @@ function derivedOrEntered(
     : { value: entered, source: "entered" };
 }
 
-/** Stage 1: model the wearer's foot and leg in canonical centimetres. */
+/** Stage 1: model the wearer's foot and leg in canonical millimetres. */
 export function calculateFootSize(record: CalculatorRecord): FootSizeResult {
   const { measurements } = record;
-  const foot = measurements.footCircumferenceCm;
+  const foot = measurements.footCircumferenceMm;
   const derived: DerivedMeasurements = {
     ankleCircumference: derivedOrEntered(
-      measurements.ankleCircumferenceCm,
+      measurements.ankleCircumferenceMm,
       foot * DEFAULT_ANKLE_RATIO,
     ),
     heelHeight: derivedOrEntered(
-      measurements.heelHeightCm,
-      measurements.footLengthCm * DEFAULT_HEEL_HEIGHT_RATIO,
+      measurements.heelHeightMm,
+      measurements.footLengthMm * DEFAULT_HEEL_HEIGHT_RATIO,
     ),
     instepCircumference: derivedOrEntered(
-      measurements.instepCircumferenceCm,
+      measurements.instepCircumferenceMm,
       foot,
     ),
     toeLength: derivedOrEntered(
-      measurements.toeLengthCm,
-      measurements.footLengthCm * DEFAULT_TOE_LENGTH_RATIO,
+      measurements.toeLengthMm,
+      measurements.footLengthMm * DEFAULT_TOE_LENGTH_RATIO,
     ),
     lowCalfCircumference: derivedOrEntered(
-      measurements.lowCalfCircumferenceCm,
+      measurements.lowCalfCircumferenceMm,
       foot * DEFAULT_LOW_CALF_RATIO,
     ),
     highCalfCircumference: derivedOrEntered(
-      measurements.highCalfCircumferenceCm,
+      measurements.highCalfCircumferenceMm,
       foot * DEFAULT_HIGH_CALF_RATIO,
     ),
   };
 
-  return { targetCircumferenceCm: foot, derived };
+  return { targetCircumferenceMm: foot, derived };
 }
 
 /** Stage 2: apply ease, gauge, and ribbing constraints to the foot-size model. */
@@ -64,13 +64,13 @@ export function calculateFit(
   const easePercent =
     record.construction.negativeEasePercent ??
     record.tension.negativeEasePercent;
-  const easedCircumferenceCm =
-    footSize.targetCircumferenceCm * (1 - easePercent / 100);
+  const easedCircumferenceMm =
+    footSize.targetCircumferenceMm * (1 - easePercent / 100);
   const baseStitches =
-    (easedCircumferenceCm * record.tension.stitchesPer10Cm) / 10;
+    (easedCircumferenceMm * record.tension.stitchesPer10Cm) / 100;
 
   return {
-    easedCircumferenceCm,
+    easedCircumferenceMm,
     baseStitches,
     roundedStitches: roundStitchesToRibbing(
       baseStitches,
@@ -87,8 +87,8 @@ export function calculateStitches(record: CalculatorRecord) {
   const sections = calculateConstruction(record, fit, footSize.derived);
 
   return {
-    targetCircumferenceCm: footSize.targetCircumferenceCm,
-    easedCircumferenceCm: fit.easedCircumferenceCm,
+    targetCircumferenceMm: footSize.targetCircumferenceMm,
+    easedCircumferenceMm: fit.easedCircumferenceMm,
     baseStitches: fit.baseStitches,
     roundedStitches: fit.roundedStitches,
     easePercent: fit.easePercent,

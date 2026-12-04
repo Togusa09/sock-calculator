@@ -18,15 +18,15 @@ type FieldDefinition = {
 };
 
 const FIELDS: FieldDefinition[] = [
-  { key: "footLengthCm", label: "Foot length", required: true },
-  { key: "footCircumferenceCm", label: "Ball circumference", required: true },
-  { key: "heelDiagonalCm", label: "Heel diagonal" },
-  { key: "ankleCircumferenceCm", label: "Ankle circumference" },
-  { key: "heelHeightCm", label: "Heel height" },
-  { key: "instepCircumferenceCm", label: "Instep circumference" },
-  { key: "toeLengthCm", label: "Toe length" },
-  { key: "lowCalfCircumferenceCm", label: "Low calf circumference" },
-  { key: "highCalfCircumferenceCm", label: "High calf circumference" },
+  { key: "footLengthMm", label: "Foot length", required: true },
+  { key: "footCircumferenceMm", label: "Ball circumference", required: true },
+  { key: "heelDiagonalMm", label: "Heel diagonal" },
+  { key: "ankleCircumferenceMm", label: "Ankle circumference" },
+  { key: "heelHeightMm", label: "Heel height" },
+  { key: "instepCircumferenceMm", label: "Instep circumference" },
+  { key: "toeLengthMm", label: "Toe length" },
+  { key: "lowCalfCircumferenceMm", label: "Low calf circumference" },
+  { key: "highCalfCircumferenceMm", label: "High calf circumference" },
 ];
 
 export function FootSizeForm({ measurements, onChange }: Props) {
