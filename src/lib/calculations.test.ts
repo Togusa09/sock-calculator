@@ -153,6 +153,18 @@ describe("construction definitions", () => {
 
     expect(result.sections.cuff.lengthCm).toBe(7.5);
     expect(result.sections.leg.lengthCm).toBe(12);
+    expect(result.sections.cuff.rows).toBe(32);
+    expect(result.sections.leg.rows).toBe(50);
+  });
+
+  it("calculates cuff and leg rows from current row gauge", () => {
+    const result = calculateStitches({
+      ...DEFAULT_RECORD,
+      tension: { ...DEFAULT_RECORD.tension, rowsPer10Cm: 41 },
+    });
+
+    expect(result.sections.cuff.rows).toBe(21);
+    expect(result.sections.leg.rows).toBe(33);
   });
 
   it("selects afterthought and short-row heel definitions", () => {

@@ -111,6 +111,7 @@ export type FitResult = {
 export type CuffCalculation = {
   stitches: number;
   lengthCm: number;
+  rows: number;
   detail: string;
 };
 
@@ -135,7 +136,7 @@ export type ToeCalculation = {
 
 export type ConstructionCalculation = {
   cuff: CuffCalculation;
-  leg: { stitches: number; lengthCm: number };
+  leg: { stitches: number; lengthCm: number; rows: number };
   heel: HeelCalculation;
   foot: { stitches: number; lengthCm: number };
   toe: ToeCalculation;

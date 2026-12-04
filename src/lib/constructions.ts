@@ -12,6 +12,10 @@ import {
   type ToeStyle,
 } from "./domain";
 
+function calculateRows(lengthCm: number, rowsPer10Cm: number): number {
+  return Math.round((lengthCm * rowsPer10Cm) / 10);
+}
+
 export type CuffDefinition = {
   style: CuffStyle;
   calculate: (record: CalculatorRecord, fit: FitResult) => CuffCalculation;
@@ -40,6 +44,10 @@ const ribbedCuff: CuffDefinition = {
   calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
     lengthCm: record.construction.cuffLengthCm,
+    rows: calculateRows(
+      record.construction.cuffLengthCm,
+      record.tension.rowsPer10Cm,
+    ),
     detail: `${record.construction.ribbing} rib`,
   }),
 };
@@ -49,6 +57,10 @@ const foldedCuff: CuffDefinition = {
   calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
     lengthCm: record.construction.cuffLengthCm,
+    rows: calculateRows(
+      record.construction.cuffLengthCm,
+      record.tension.rowsPer10Cm,
+    ),
     detail: "Folded cuff",
   }),
 };
@@ -196,6 +208,10 @@ export function calculateConstruction(
     leg: {
       stitches: fit.roundedStitches,
       lengthCm: record.construction.legLengthCm,
+      rows: calculateRows(
+        record.construction.legLengthCm,
+        record.tension.rowsPer10Cm,
+      ),
     },
     heel,
     foot: {
