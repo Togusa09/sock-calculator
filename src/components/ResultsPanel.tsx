@@ -135,7 +135,10 @@ export function ResultsPanel({ result, unit, validation }: Props) {
         </Text>
         <SectionRow
           label="Cuff"
-          detail={sections.cuff.detail}
+          detail={`${sections.cuff.detail} (${formatMeasurement(
+            sections.cuff.lengthCm,
+            unit,
+          )} working length)`}
           stitches={sections.cuff.stitches}
         />
         <SectionRow

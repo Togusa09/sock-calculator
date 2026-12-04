@@ -8,6 +8,7 @@ import {
   describeTension,
   describeYarn,
 } from "@/lib/compactDetails";
+import { withConstructionLengthDefaults } from "@/lib/domain";
 import type {
   CalculatorRecord,
   ConstructionOptions,
@@ -43,9 +44,11 @@ export default function CompactPage() {
   const yarn = yarns.find((i) => i.id === yarnId);
   const tension = yarnTensions.find((i) => i.id === tensionId);
   const construction = constructions.find((i) => i.id === constructionId);
+  const constructionOptions =
+    construction && withConstructionLengthDefaults(construction.data);
 
   function buildRecord(): CalculatorRecord | null {
-    if (!foot || !yarn || !tension || !construction) return null;
+    if (!foot || !yarn || !tension || !constructionOptions) return null;
     const { yarnProfileId, ...yarnTension } = tension.data;
     return {
       schemaVersion: 1,
@@ -54,7 +57,7 @@ export default function CompactPage() {
       yarnProfileId,
       yarnProfile: yarn.data,
       tension: yarnTension,
-      construction: construction.data,
+      construction: constructionOptions,
     };
   }
   const record = buildRecord();
@@ -96,7 +99,9 @@ export default function CompactPage() {
         label="Construction"
         value={constructionId}
         onChange={setConstructionId}
-        details={construction && describeConstruction(construction.data)}
+        details={
+          constructionOptions && describeConstruction(constructionOptions)
+        }
         options={constructions.map((i) => ({ id: i.id, label: i.name }))}
       />
       {record && (

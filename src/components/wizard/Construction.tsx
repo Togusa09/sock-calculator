@@ -4,34 +4,46 @@ import {
 } from "@/components/SavedItemsControl";
 import LabeledField from "@/components/ui/LabeledField";
 import {
-  CuffStyle,
+  DEFAULT_CUFF_LENGTH_CM,
+  DEFAULT_LEG_LENGTH_CM,
   DEFAULT_RECORD,
-  HeelStyle,
-  Ribbing,
-  ToeStyle,
+  withConstructionLengthDefaults,
+  type CuffStyle,
   type ConstructionOptions,
+  type DisplayUnit,
+  type HeelStyle,
+  type Ribbing,
+  type ToeStyle,
 } from "@/lib/domain";
 import { Text } from "@/components/themed-text";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
+import { NumberField } from "@/components/NumberField";
+import {
+  useFieldControlStyle,
+  useThemeStyles,
+  sharedStyles,
+} from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { Switch, TextInput, View } from "react-native";
+import { Pressable, Switch, TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 
 type Props = {
   construction: ConstructionOptions;
+  unit: DisplayUnit;
   tensionNegativeEase: number;
   onChange: (update: Partial<ConstructionOptions>) => void;
 };
 
 export function Construction({
   construction,
+  unit,
   tensionNegativeEase,
   onChange,
 }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const fieldControl = useFieldControlStyle();
+  const themedStyles = useThemeStyles();
 
   return (
     <Panel>
@@ -45,7 +57,7 @@ export function Construction({
           type="construction"
           data={construction}
           defaultData={DEFAULT_RECORD.construction}
-          onLoad={onChange}
+          onLoad={(loaded) => onChange(withConstructionLengthDefaults(loaded))}
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>
@@ -53,14 +65,72 @@ export function Construction({
         <Picker
           style={fieldControl}
           selectedValue={construction.cuffStyle}
-          onValueChange={(cuffStyle) =>
-            onChange({ cuffStyle: cuffStyle as CuffStyle })
-          }
+          testID="construction-cuff-style"
+          onValueChange={(cuffStyle) => {
+            const nextStyle = cuffStyle as CuffStyle;
+            const cuffLengthCm =
+              construction.cuffLengthCm ===
+              DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
+                ? DEFAULT_CUFF_LENGTH_CM[nextStyle]
+                : construction.cuffLengthCm;
+            onChange({ cuffStyle: nextStyle, cuffLengthCm });
+          }}
         >
           <Picker.Item label="Ribbed cuff" value="ribbed" />
           <Picker.Item label="Folded cuff" value="folded" />
         </Picker>
       </LabeledField>
+
+      <View style={sharedStyles.rowWrap}>
+        <NumberField
+          label="Cuff length"
+          value={construction.cuffLengthCm}
+          unit={unit}
+          required
+          onChange={(cuffLengthCm) =>
+            onChange({ cuffLengthCm: cuffLengthCm ?? 0 })
+          }
+        />
+        {construction.cuffLengthCm !==
+          DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle] && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Reset cuff length to default"
+            testID="reset-cuff-length"
+            onPress={() =>
+              onChange({
+                cuffLengthCm: DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle],
+              })
+            }
+            style={themedStyles.control}
+          >
+            <Text>Reset</Text>
+          </Pressable>
+        )}
+      </View>
+
+      <View style={sharedStyles.rowWrap}>
+        <NumberField
+          label="Leg length"
+          value={construction.legLengthCm}
+          unit={unit}
+          required
+          onChange={(legLengthCm) =>
+            onChange({ legLengthCm: legLengthCm ?? 0 })
+          }
+        />
+        {construction.legLengthCm !== DEFAULT_LEG_LENGTH_CM && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Reset leg length to default"
+            testID="reset-leg-length"
+            onPress={() => onChange({ legLengthCm: DEFAULT_LEG_LENGTH_CM })}
+            style={themedStyles.control}
+          >
+            <Text>Reset</Text>
+          </Pressable>
+        )}
+      </View>
 
       {construction.cuffStyle === "ribbed" && (
         <View testID="construction-ribbing-field">

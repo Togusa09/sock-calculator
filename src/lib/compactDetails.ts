@@ -1,3 +1,4 @@
+import { withConstructionLengthDefaults } from "./domain";
 import type {
   ConstructionOptions,
   Measurements,
@@ -50,16 +51,20 @@ export function describeTension(t: SavedTension): DetailRow[] {
 }
 
 export function describeConstruction(c: ConstructionOptions): DetailRow[] {
+  const construction = withConstructionLengthDefaults(c);
   const rows: DetailRow[] = [
-    ["Ribbing", c.ribbing],
-    ["Cuff", c.cuffStyle],
-    ["Heel", c.heelStyle],
-    ["Toe", c.toeStyle],
+    ["Ribbing", construction.ribbing],
+    ["Cuff", construction.cuffStyle],
+    ["Cuff length", cm(construction.cuffLengthCm)],
+    ["Leg length", cm(construction.legLengthCm)],
+    ["Heel", construction.heelStyle],
+    ["Toe", construction.toeStyle],
   ];
-  if (c.heelFlapRows !== undefined)
-    rows.push(["Heel flap rows", String(c.heelFlapRows)]);
-  if (c.toeLengthCm !== undefined) rows.push(["Toe length", cm(c.toeLengthCm)]);
-  if (c.negativeEasePercent !== undefined)
-    rows.push(["Ease override", `${c.negativeEasePercent}%`]);
+  if (construction.heelFlapRows !== undefined)
+    rows.push(["Heel flap rows", String(construction.heelFlapRows)]);
+  if (construction.toeLengthCm !== undefined)
+    rows.push(["Toe length", cm(construction.toeLengthCm)]);
+  if (construction.negativeEasePercent !== undefined)
+    rows.push(["Ease override", `${construction.negativeEasePercent}%`]);
   return rows;
 }

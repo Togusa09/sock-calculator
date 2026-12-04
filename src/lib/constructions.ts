@@ -39,17 +39,17 @@ const ribbedCuff: CuffDefinition = {
   style: "ribbed",
   calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
-    lengthCm: 5,
-    detail: `${record.construction.ribbing} rib: 5 cm default`,
+    lengthCm: record.construction.cuffLengthCm,
+    detail: `${record.construction.ribbing} rib`,
   }),
 };
 
 const foldedCuff: CuffDefinition = {
   style: "folded",
-  calculate: (_record, fit) => ({
+  calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
-    lengthCm: 6,
-    detail: "Folded cuff: 6 cm default",
+    lengthCm: record.construction.cuffLengthCm,
+    detail: "Folded cuff",
   }),
 };
 
@@ -195,10 +195,7 @@ export function calculateConstruction(
     cuff,
     leg: {
       stitches: fit.roundedStitches,
-      lengthCm: Math.max(
-        8,
-        derived.highCalfCircumference.value - derived.ankleCircumference.value,
-      ),
+      lengthCm: record.construction.legLengthCm,
     },
     heel,
     foot: {

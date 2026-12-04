@@ -5,6 +5,12 @@ export type HeelStyle = "gussetted" | "afterthought" | "short-row";
 export type ToeStyle = "round" | "star";
 export type YarnWeightUnit = "fingering" | "DK" | "worsted";
 
+export const DEFAULT_CUFF_LENGTH_CM: Record<CuffStyle, number> = {
+  ribbed: 5,
+  folded: 6,
+};
+export const DEFAULT_LEG_LENGTH_CM = 8;
+
 export type MeasurementValue = {
   value: number;
   source: "entered" | "calculated";
@@ -45,12 +51,31 @@ export type SavedTension = YarnTension & { yarnProfileId: string };
 export type ConstructionOptions = {
   ribbing: Ribbing;
   cuffStyle: CuffStyle;
+  cuffLengthCm: number;
+  legLengthCm: number;
   heelStyle: HeelStyle;
   toeStyle: ToeStyle;
   heelFlapRows?: number;
   toeLengthCm?: number;
   negativeEasePercent?: number;
 };
+
+export function withConstructionLengthDefaults(
+  construction: Omit<ConstructionOptions, "cuffLengthCm" | "legLengthCm"> &
+    Partial<Pick<ConstructionOptions, "cuffLengthCm" | "legLengthCm">>,
+): ConstructionOptions {
+  return {
+    ...construction,
+    cuffLengthCm:
+      construction.cuffLengthCm === undefined
+        ? DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
+        : construction.cuffLengthCm,
+    legLengthCm:
+      construction.legLengthCm === undefined
+        ? DEFAULT_LEG_LENGTH_CM
+        : construction.legLengthCm,
+  };
+}
 
 export type CalculatorRecord = {
   schemaVersion: 1;
@@ -135,6 +160,8 @@ export const DEFAULT_RECORD: CalculatorRecord = {
   construction: {
     ribbing: "2x2",
     cuffStyle: "ribbed",
+    cuffLengthCm: DEFAULT_CUFF_LENGTH_CM.ribbed,
+    legLengthCm: DEFAULT_LEG_LENGTH_CM,
     heelStyle: "gussetted",
     toeStyle: "round",
   },

@@ -3,7 +3,10 @@ import {
   describeMeasurements,
   describeTension,
 } from "./compactDetails";
-import { DEFAULT_RECORD } from "./domain";
+import {
+  DEFAULT_RECORD,
+  withConstructionLengthDefaults,
+} from "./domain";
 
 describe("compactDetails", () => {
   it("lists only measurements that are set", () => {
@@ -20,12 +23,29 @@ describe("compactDetails", () => {
     expect(
       describeTension({ ...DEFAULT_RECORD.tension, yarnProfileId: "x" })[2],
     ).toEqual(["Needle", "2.5 mm"]);
-    expect(describeConstruction(DEFAULT_RECORD.construction)).toHaveLength(4);
+    expect(describeConstruction(DEFAULT_RECORD.construction)).toHaveLength(6);
     expect(
       describeConstruction({
         ...DEFAULT_RECORD.construction,
         heelFlapRows: 20,
       }),
     ).toContainEqual(["Heel flap rows", "20"]);
+  });
+
+  it("shows legacy construction lengths after applying defaults", () => {
+    const {
+      cuffLengthCm: _cuffLengthCm,
+      legLengthCm: _legLengthCm,
+      ...legacyConstruction
+    } = DEFAULT_RECORD.construction;
+
+    expect(
+      describeConstruction(
+        withConstructionLengthDefaults({
+          ...legacyConstruction,
+          cuffStyle: "folded",
+        }),
+      ),
+    ).toContainEqual(["Cuff length", "6.0 cm"]);
   });
 });
