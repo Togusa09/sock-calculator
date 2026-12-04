@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { act } from "react";
 import Home from "..";
 import { DEFAULT_RECORD } from "@/lib/domain";
-import { saveItem } from "@/lib/library";
 
 jest.mock("expo-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
@@ -34,15 +33,31 @@ describe("home page", () => {
   });
 
   it("loads saved projects without construction lengths using defaults", async () => {
-    const {
-      cuffLengthCm: _cuffLengthCm,
-      legLengthCm: _legLengthCm,
-      ...legacyConstruction
-    } = DEFAULT_RECORD.construction;
-    await saveItem(
-      "project",
-      { ...DEFAULT_RECORD, construction: legacyConstruction },
-      "Legacy",
+    await AsyncStorage.setItem(
+      "sock-calculator-library-project-v1",
+      JSON.stringify([
+        {
+          id: "legacy-project",
+          name: "Legacy",
+          schemaVersion: 1,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          data: {
+            schemaVersion: 1,
+            displayUnit: "metric",
+            measurements: {
+              footLengthCm: 25,
+              footCircumferenceCm: 22,
+            },
+            tension: DEFAULT_RECORD.tension,
+            construction: {
+              ribbing: "2x2",
+              cuffStyle: "folded",
+              heelStyle: "gussetted",
+              toeStyle: "round",
+            },
+          },
+        },
+      ]),
     );
 
     await act(async () => {
@@ -56,5 +71,24 @@ describe("home page", () => {
     );
 
     expect(screen.getByText("Project loaded.")).toBeTruthy();
+  });
+
+  it("reports failed local migration without deleting the saved record", async () => {
+    const original = "{invalid record";
+    await AsyncStorage.setItem("sock-calculator-record-v1", original);
+
+    await act(async () => {
+      render(<Home />);
+      await jest.advanceTimersByTimeAsync(0);
+    });
+
+    expect(
+      await screen.findByText(
+        /Saved data could not be loaded or migrated and has been preserved/,
+      ),
+    ).toBeTruthy();
+    expect(await AsyncStorage.getItem("sock-calculator-record-v1")).toBe(
+      original,
+    );
   });
 });

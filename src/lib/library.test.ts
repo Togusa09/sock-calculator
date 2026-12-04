@@ -47,8 +47,8 @@ beforeEach(() => {
 
 describe("library storage", () => {
   it("auto-generates the lowest unused numbered name", async () => {
-    const first = await saveItem("measurements", { footLengthCm: 25 });
-    const second = await saveItem("measurements", { footLengthCm: 26 });
+    const first = await saveItem("measurements", { footLengthMm: 250 });
+    const second = await saveItem("measurements", { footLengthMm: 260 });
 
     expect(first.name).toBe("Measurements 01");
     expect(second.name).toBe("Measurements 02");
@@ -81,18 +81,170 @@ describe("library storage", () => {
     expect(third.name).toBe("Construction 01");
   });
 
-  it("tolerates corrupted localStorage data", async () => {
+  it("reports corrupted library data without deleting the original", async () => {
+    const invalidJson = "{not json";
     await AsyncStorage.setItem(
       "sock-calculator-library-project-v1",
-      "{not json",
+      invalidJson,
     );
-    expect(await listItems("project")).toEqual([]);
+    await expect(listItems("project")).rejects.toThrow(
+      "Saved project data is not valid JSON.",
+    );
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-project-v1"),
+    ).toBe(invalidJson);
 
+    const invalidShape = JSON.stringify([{ foo: "bar" }]);
     await AsyncStorage.setItem(
       "sock-calculator-library-project-v1",
-      JSON.stringify([{ foo: "bar" }]),
+      invalidShape,
     );
-    expect(await listItems("project")).toEqual([]);
+    await expect(listItems("project")).rejects.toThrow(
+      "Saved project data has an invalid shape.",
+    );
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-project-v1"),
+    ).toBe(invalidShape);
+  });
+
+  it("migrates saved measurement and construction presets once", async () => {
+    await AsyncStorage.setItem(
+      "sock-calculator-library-measurements-v1",
+      JSON.stringify([
+        {
+          id: "foot-1",
+          name: "Foot",
+          schemaVersion: 1,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          data: {
+            footLengthCm: 25,
+            footCircumferenceCm: 22,
+            toeLengthCm: 5,
+          },
+        },
+      ]),
+    );
+    await AsyncStorage.setItem(
+      "sock-calculator-library-construction-v1",
+      JSON.stringify([
+        {
+          id: "construction-1",
+          name: "Folded",
+          schemaVersion: 1,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          data: {
+            ribbing: "2x2",
+            cuffStyle: "folded",
+            heelStyle: "gussetted",
+            toeStyle: "round",
+          },
+        },
+      ]),
+    );
+
+    const measurements = await listItems<{
+      footLengthMm: number;
+      footCircumferenceMm: number;
+      toeLengthMm: number;
+    }>("measurements");
+    const constructions = await listItems<{
+      cuffLengthMm: number;
+      legLengthMm: number;
+    }>("construction");
+
+    expect(measurements[0].schemaVersion).toBe(2);
+    expect(measurements[0].data).toEqual({
+      footLengthMm: 250,
+      footCircumferenceMm: 220,
+      heelDiagonalMm: undefined,
+      ankleCircumferenceMm: undefined,
+      heelHeightMm: undefined,
+      instepCircumferenceMm: undefined,
+      toeLengthMm: 50,
+      lowCalfCircumferenceMm: undefined,
+      highCalfCircumferenceMm: undefined,
+    });
+    expect(constructions[0].data).toMatchObject({
+      cuffLengthMm: 60,
+      legLengthMm: 80,
+    });
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-measurements-v1"),
+    ).toBeNull();
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-measurements-v2"),
+    ).not.toBeNull();
+  });
+
+  it("migrates v1 saved project records through the calculator parser", async () => {
+    await AsyncStorage.setItem(
+      "sock-calculator-library-project-v1",
+      JSON.stringify([
+        {
+          id: "project-1",
+          name: "Old project",
+          schemaVersion: 1,
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          data: {
+            schemaVersion: 1,
+            displayUnit: "metric",
+            measurements: {
+              footLengthCm: 25,
+              footCircumferenceCm: 22,
+            },
+            tension: DEFAULT_RECORD.tension,
+            construction: {
+              ribbing: "2x2",
+              cuffStyle: "ribbed",
+              cuffLengthCm: 5,
+              legLengthCm: 8,
+              heelStyle: "gussetted",
+              toeStyle: "round",
+            },
+          },
+        },
+      ]),
+    );
+
+    const [item] = await listItems<{
+      schemaVersion: number;
+      measurements: { footLengthMm: number };
+      construction: { cuffLengthMm: number; legLengthMm: number };
+    }>("project");
+
+    expect(item.schemaVersion).toBe(2);
+    expect(item.data.schemaVersion).toBe(2);
+    expect(item.data.measurements.footLengthMm).toBe(250);
+    expect(item.data.construction).toMatchObject({
+      cuffLengthMm: 50,
+      legLengthMm: 80,
+    });
+  });
+
+  it("keeps the original preset when its migration fails", async () => {
+    const legacy = JSON.stringify([
+      {
+        id: "bad-foot",
+        name: "Bad foot",
+        schemaVersion: 1,
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        data: { footLengthCm: -1, footCircumferenceCm: 22 },
+      },
+    ]);
+    await AsyncStorage.setItem(
+      "sock-calculator-library-measurements-v1",
+      legacy,
+    );
+
+    await expect(listItems("measurements")).rejects.toThrow(
+      "Foot length must be greater than zero.",
+    );
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-measurements-v1"),
+    ).toBe(legacy);
+    expect(
+      await AsyncStorage.getItem("sock-calculator-library-measurements-v2"),
+    ).toBeNull();
   });
 
   it("computes the lowest unused number directly", () => {
@@ -134,14 +286,14 @@ describe("yarn profile tensions", () => {
 
 describe("updateItem and isNameTaken", () => {
   it("renames in place by id without duplicating", async () => {
-    const item = await saveItem("measurements", { footLengthCm: 25 }, "Old");
+    const item = await saveItem("measurements", { footLengthMm: 250 }, "Old");
     const updated = await updateItem("measurements", item.id, " New ", {
-      footLengthCm: 27,
+      footLengthMm: 270,
     });
 
     expect(updated?.name).toBe("New");
     expect(await listItems("measurements")).toHaveLength(1);
-    expect(await readItemData(item.id)).toEqual({ footLengthCm: 27 });
+    expect(await readItemData(item.id)).toEqual({ footLengthMm: 270 });
   });
 
   it("returns undefined for an unknown id", async () => {

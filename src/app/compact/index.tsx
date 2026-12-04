@@ -32,12 +32,21 @@ export default function CompactPage() {
   const [tensionId, setTensionId] = useState("");
   const [constructionId, setConstructionId] = useState("");
 
-  const feet = itemsOf(useLibraryItems<Measurements>("measurements"));
-  const yarns = itemsOf(useLibraryItems<YarnProfile>("yarnProfile"));
-  const tensions = itemsOf(useLibraryItems<SavedTension>("tension"));
-  const constructions = itemsOf(
-    useLibraryItems<ConstructionOptions>("construction"),
-  );
+  const feetState = useLibraryItems<Measurements>("measurements");
+  const yarnsState = useLibraryItems<YarnProfile>("yarnProfile");
+  const tensionsState = useLibraryItems<SavedTension>("tension");
+  const constructionsState =
+    useLibraryItems<ConstructionOptions>("construction");
+  const feet = itemsOf(feetState);
+  const yarns = itemsOf(yarnsState);
+  const tensions = itemsOf(tensionsState);
+  const constructions = itemsOf(constructionsState);
+  const libraryError = [
+    feetState,
+    yarnsState,
+    tensionsState,
+    constructionsState,
+  ].find((state) => state.status === "error");
 
   const yarnTensions = tensions.filter((t) => t.data.yarnProfileId === yarnId);
   const foot = feet.find((i) => i.id === footId);
@@ -51,7 +60,7 @@ export default function CompactPage() {
     if (!foot || !yarn || !tension || !constructionOptions) return null;
     const { yarnProfileId, ...yarnTension } = tension.data;
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       displayUnit: "metric",
       measurements: foot.data,
       yarnProfileId,
@@ -65,6 +74,9 @@ export default function CompactPage() {
   return (
     <View>
       <Text>Sock calculator</Text>
+      {libraryError?.status === "error" && (
+        <Text accessibilityRole="alert">{libraryError.error}</Text>
+      )}
       <CompactSelect
         label="Foot"
         value={footId}

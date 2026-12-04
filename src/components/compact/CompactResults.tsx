@@ -24,7 +24,7 @@ export function CompactResults({ result, errors }: Props) {
       {errors.length > 0 && <Text accessibilityRole="alert">{errors[0]}</Text>}
       <Text>
         {result.roundedStitches} sts cast on for{" "}
-        {formatMeasurement(result.easedCircumferenceCm, "metric")}
+        {formatMeasurement(result.easedCircumferenceMm, "metric")}
       </Text>
       {rows.map(([name, value]) => (
         <View key={name} style={sharedStyles.row}>

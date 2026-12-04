@@ -74,7 +74,7 @@ describe("config pages", () => {
       <NumberField
         label="Foot length"
         unit="metric"
-        value={25}
+        value={250}
         onChange={jest.fn()}
       />,
     );

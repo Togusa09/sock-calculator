@@ -31,6 +31,9 @@ export function ConfigListPage<T>({
       <NavButton href={`${basePath}/new` as Href}>Create new</NavButton>
       <View>
         {state.status === "loading" && <Text>Loading…</Text>}
+        {state.status === "error" && (
+          <Text accessibilityRole="alert">{state.error}</Text>
+        )}
         {state.status === "ready" && state.items.length === 0 && (
           <Text>{emptyMessage}</Text>
         )}

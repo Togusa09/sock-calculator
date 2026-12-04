@@ -4,15 +4,17 @@ Sock Calculator turns foot measurements and yarn tension into a starting stitch 
 
 ## Features
 
-- Uses centimetres as the canonical unit, with metric and imperial input/display.
+- Stores physical measurements and calculated lengths as canonical millimetres, with centimetre and inch input/display.
 - Calculates a stitch plan from foot measurements, yarn tension, ease, and construction choices.
 - Includes editable cuff and leg lengths in construction settings. Cuff defaults
   are 5 cm for ribbed and 6 cm for folded; leg length defaults to 8 cm. Lengths
-  are stored in centimetres and shown in the selected display unit.
+  are stored in millimetres and shown in the selected display unit.
 - Calculates cuff and leg row counts from their configured lengths and current
   row gauge, rounding to the nearest whole row without applying ease.
 - Supports saved foot measurements, yarn profiles, tensions, construction choices, and named project records.
 - Imports and exports versioned JSON records.
+- Migrates version 1 records and saved measurement/construction/project items
+  from centimetres to millimetres when they are loaded.
 - Provides a compact screen and configuration screens for saved foot measurements and yarn profiles.
 
 The calculator does not generate written knitting instructions, support variable-diameter shaping, or provide custom repeats. Formula assumptions are implemented in `src/lib/calculations.ts` and `src/lib/constructions.ts`.
