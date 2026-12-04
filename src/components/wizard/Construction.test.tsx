@@ -26,8 +26,12 @@ test("construction length inputs convert display units to canonical centimeters"
 
   expect(screen.getByLabelText("Cuff length")).toHaveDisplayValue("1.97");
   expect(screen.getByLabelText("Leg length")).toHaveDisplayValue("3.15");
-  expect(screen.queryByTestId("reset-cuff-length")).toBeNull();
-  expect(screen.queryByTestId("reset-leg-length")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Reset cuff length to default" }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Reset leg length to default" }),
+  ).toBeNull();
 
   await fireEvent.changeText(screen.getByLabelText("Cuff length"), "2");
   expect(onChange).toHaveBeenLastCalledWith({ cuffLengthCm: 5.08 });
@@ -85,8 +89,12 @@ test("custom length values expose reset actions for their defaults", async () =>
     onChange,
   );
 
-  await fireEvent.press(screen.getByTestId("reset-cuff-length"));
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Reset cuff length to default" }),
+  );
   expect(onChange).toHaveBeenLastCalledWith({ cuffLengthCm: 5 });
-  await fireEvent.press(screen.getByTestId("reset-leg-length"));
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Reset leg length to default" }),
+  );
   expect(onChange).toHaveBeenLastCalledWith({ legLengthCm: 8 });
 });
