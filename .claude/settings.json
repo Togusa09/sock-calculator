@@ -1,5 +1,33 @@
 {
   "enabledPlugins": {
     "expo@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npx expo lint)",
+      "Bash(npx expo lint *)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx jest *)",
+      "Bash(npm test -- --watchAll=false *)",
+      "Bash(npm run lint)",
+      "Bash(npx expo export -p web)",
+      "Bash(npx expo-doctor)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(npm test)"
+    ],
+    "ask": [
+      "Bash(npx expo install *)",
+      "Bash(git push *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)"
+    ]
   }
 }

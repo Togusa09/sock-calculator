@@ -8,7 +8,39 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
-## Commands
+## About this project
+
+Sock Calculator turns foot measurements and yarn tension into a starting stitch plan for a pair of socks.
+
+- **Deploy target:** this repo deploys only the Expo **web** build, to GitHub Pages (`.github/workflows/deploy-pages.yml`). Android/iOS builds are done by a separate repository that consumes this one as a git submodule. Keep platform-specific code working on native too, but verify changes on web.
+- **Units:** all lengths are stored and calculated in **centimetres**. Metric/imperial conversion happens only at input and display (`src/lib/units.ts`, `src/context/DisplayUnitContext.tsx`). Never store converted values.
+- **Calculations:** the formula assumptions live in `src/lib/calculations.ts` and `src/lib/constructions.ts`. Change a formula only with matching tests in the adjacent `*.test.ts`.
+- **Saved data:** records persist locally through AsyncStorage, and import/export uses versioned JSON (`schemaVersion`, see `src/lib/domain.ts` and `src/lib/validation.ts`). A change to the record shape must keep older exports importable.
+- **Privacy:** never log measurement data or imported records (see `.github/instructions/security.instructions.md`).
+- **Deeper docs:** `docs/codebase/` covers architecture, structure, conventions, testing and known concerns. Read the relevant file before making large changes.
+
+## Commands (this project)
+
+This project uses **npm** (`package-lock.json`).
+
+```bash
+npm test -- --watchAll=false --ci   # run tests once; plain `npm test` starts watch mode and never exits
+npx jest src/lib/units.test.ts      # run a single test file
+npx expo lint                       # lint
+npx tsc --noEmit                    # typecheck
+npx expo export -p web              # confirm the web build (what CI deploys) still builds
+npm run build:privacy               # regenerate public/PrivacyPolicy.html
+```
+
+Before declaring a task done, run lint, typecheck and the tests.
+
+## Things to ignore
+
+- `android/` is a generated native folder and gitignored. Do not edit it.
+- `dist/`, `out/`, `coverage/` and `.expo/` are build output.
+- `next-env.d.ts`, the Capacitor rules in `.gitignore`, and any Next.js/Vitest references in `.github/copilot-instructions.md` are left over from an earlier Next.js/Capacitor version of the app. Do not follow them.
+
+## Commands (Expo general)
 
 Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
