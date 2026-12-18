@@ -34,8 +34,8 @@ describe("compactDetails", () => {
 
   it("shows legacy construction lengths after applying defaults", () => {
     const {
-      cuffLengthCm: _cuffLengthCm,
-      legLengthCm: _legLengthCm,
+      cuffLengthMm: _cuffLengthMm,
+      legLengthMm: _legLengthMm,
       ...legacyConstruction
     } = DEFAULT_RECORD.construction;
 

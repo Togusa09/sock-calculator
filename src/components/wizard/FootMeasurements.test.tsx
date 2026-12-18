@@ -44,12 +44,12 @@ test("all foot measurement fields use responsive layouts", async () => {
   }
 
   await fireEvent.changeText(screen.getByLabelText("Foot length"), "26");
-  expect(onChange).toHaveBeenLastCalledWith({ footLengthCm: 26 });
+  expect(onChange).toHaveBeenLastCalledWith({ footLengthMm: 260 });
   await fireEvent.changeText(screen.getByLabelText("Heel height"), "6");
-  expect(onChange).toHaveBeenLastCalledWith({ heelHeightCm: 6 });
+  expect(onChange).toHaveBeenLastCalledWith({ heelHeightMm: 60 });
 });
 
-test("imperial measurements display and convert to canonical centimeters", async () => {
+test("imperial measurements display and convert to canonical millimetres", async () => {
   const onChange = jest.fn();
   await render(
     <FootMeasurements
@@ -61,10 +61,10 @@ test("imperial measurements display and convert to canonical centimeters", async
 
   expect(screen.getByLabelText("Foot length")).toHaveDisplayValue("9.84");
   await fireEvent.changeText(screen.getByLabelText("Foot length"), "10");
-  expect(onChange).toHaveBeenCalledWith({ footLengthCm: 25.4 });
+  expect(onChange).toHaveBeenCalledWith({ footLengthMm: 254 });
 
   await fireEvent.changeText(screen.getByLabelText("Foot length"), "");
-  expect(onChange).toHaveBeenLastCalledWith({ footLengthCm: 0 });
+  expect(onChange).toHaveBeenLastCalledWith({ footLengthMm: 0 });
 });
 
 test("clearing an optional measurement removes its entered value", async () => {
@@ -81,7 +81,7 @@ test("clearing an optional measurement removes its entered value", async () => {
   );
   await fireEvent.changeText(screen.getByLabelText("Toe length"), "");
 
-  expect(onChange).toHaveBeenCalledWith({ toeLengthCm: undefined });
+  expect(onChange).toHaveBeenCalledWith({ toeLengthMm: undefined });
 });
 
 test("MeasurementInput shows reset only when a default is supplied", async () => {

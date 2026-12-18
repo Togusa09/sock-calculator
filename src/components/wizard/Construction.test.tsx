@@ -20,7 +20,7 @@ const renderConstruction = (
     />,
   );
 
-test("construction length inputs convert display units to canonical centimeters", async () => {
+test("construction length inputs convert display units to canonical millimetres", async () => {
   const onChange = jest.fn();
   await renderConstruction(DEFAULT_RECORD.construction, "imperial", onChange);
 
@@ -34,7 +34,7 @@ test("construction length inputs convert display units to canonical centimeters"
   ).toBeNull();
 
   await fireEvent.changeText(screen.getByLabelText("Cuff length"), "2");
-  expect(onChange).toHaveBeenLastCalledWith({ cuffLengthCm: 5.08 });
+  expect(onChange).toHaveBeenLastCalledWith({ cuffLengthMm: 50.8 });
 });
 
 test("cuff style changes update untouched defaults but preserve custom lengths", async () => {
@@ -52,14 +52,14 @@ test("cuff style changes update untouched defaults but preserve custom lengths",
   );
   expect(onChange).toHaveBeenLastCalledWith({
     cuffStyle: "folded",
-    cuffLengthCm: 6,
+    cuffLengthMm: 60,
   });
 
   await rerender(
     <Construction
       construction={{
         ...DEFAULT_RECORD.construction,
-        cuffLengthCm: 7.5,
+        cuffLengthMm: 75,
       }}
       unit="metric"
       tensionNegativeEase={10}
@@ -73,7 +73,7 @@ test("cuff style changes update untouched defaults but preserve custom lengths",
   );
   expect(onChange).toHaveBeenLastCalledWith({
     cuffStyle: "folded",
-    cuffLengthCm: 7.5,
+    cuffLengthMm: 75,
   });
 });
 
@@ -82,8 +82,8 @@ test("custom length values expose reset actions for their defaults", async () =>
   await renderConstruction(
     {
       ...DEFAULT_RECORD.construction,
-      cuffLengthCm: 7.5,
-      legLengthCm: 10,
+      cuffLengthMm: 75,
+      legLengthMm: 100,
     },
     "metric",
     onChange,
@@ -92,9 +92,9 @@ test("custom length values expose reset actions for their defaults", async () =>
   await fireEvent.press(
     screen.getByRole("button", { name: "Reset cuff length to default" }),
   );
-  expect(onChange).toHaveBeenLastCalledWith({ cuffLengthCm: 5 });
+  expect(onChange).toHaveBeenLastCalledWith({ cuffLengthMm: 50 });
   await fireEvent.press(
     screen.getByRole("button", { name: "Reset leg length to default" }),
   );
-  expect(onChange).toHaveBeenLastCalledWith({ legLengthCm: 8 });
+  expect(onChange).toHaveBeenLastCalledWith({ legLengthMm: 80 });
 });

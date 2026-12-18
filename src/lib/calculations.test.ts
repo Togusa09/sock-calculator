@@ -5,20 +5,20 @@ import {
 } from "./calculations";
 import { DEFAULT_RECORD, type CalculatorRecord } from "./domain";
 
-function recordWithHeelDiagonal(heelDiagonalCm: number): CalculatorRecord {
+function recordWithHeelDiagonal(heelDiagonalMm: number): CalculatorRecord {
   return {
     ...DEFAULT_RECORD,
     measurements: {
       ...DEFAULT_RECORD.measurements,
-      heelDiagonalCm,
+      heelDiagonalMm,
     },
   };
 }
 
 describe("gussetted heel flap", () => {
   it("changes the flap row count when the heel diagonal changes", () => {
-    const shorterDiagonal = calculateStitches(recordWithHeelDiagonal(25.4));
-    const longerDiagonal = calculateStitches(recordWithHeelDiagonal(31.75));
+    const shorterDiagonal = calculateStitches(recordWithHeelDiagonal(254));
+    const longerDiagonal = calculateStitches(recordWithHeelDiagonal(317.5));
 
     expect(shorterDiagonal.sections.heel.heelFlapRows).toBe(22);
     expect(longerDiagonal.sections.heel.heelFlapRows).toBe(40);
@@ -28,14 +28,14 @@ describe("gussetted heel flap", () => {
   });
 
   it("keeps flap stitch width separate from the diagonal-derived row count", () => {
-    const result = calculateStitches(recordWithHeelDiagonal(31.75));
+    const result = calculateStitches(recordWithHeelDiagonal(317.5));
 
     expect(result.sections.heel.heelFlapStitches).toBe(30);
     expect(result.sections.heel.heelFlapRows).toBe(40);
   });
 
   it("uses an explicit flap row override instead of the calculated row count", () => {
-    const record = recordWithHeelDiagonal(31.75);
+    const record = recordWithHeelDiagonal(317.5);
     record.construction = {
       ...record.construction,
       heelFlapRows: 32,
@@ -49,12 +49,12 @@ describe("foot-size stage", () => {
   it("uses calculated optional measurements when they are omitted", () => {
     const result = calculateFootSize(DEFAULT_RECORD);
 
-    expect(result.targetCircumferenceCm).toBe(22);
-    expect(result.derived.ankleCircumference.value).toBeCloseTo(20.24);
+    expect(result.targetCircumferenceMm).toBe(220);
+    expect(result.derived.ankleCircumference.value).toBeCloseTo(202.4);
     expect(result.derived.ankleCircumference.source).toBe("calculated");
-    expect(result.derived.heelHeight.value).toBeCloseTo(7);
+    expect(result.derived.heelHeight.value).toBeCloseTo(70);
     expect(result.derived.heelHeight.source).toBe("calculated");
-    expect(result.derived.toeLength).toEqual({ value: 5, source: "entered" });
+    expect(result.derived.toeLength).toEqual({ value: 50, source: "entered" });
   });
 
   it("preserves explicit optional measurements over calculated values", () => {
@@ -62,19 +62,19 @@ describe("foot-size stage", () => {
       ...DEFAULT_RECORD,
       measurements: {
         ...DEFAULT_RECORD.measurements,
-        ankleCircumferenceCm: 21.5,
-        heelHeightCm: 6.25,
+        ankleCircumferenceMm: 215,
+        heelHeightMm: 62.5,
       },
     };
 
     const result = calculateFootSize(record);
 
     expect(result.derived.ankleCircumference).toEqual({
-      value: 21.5,
+      value: 215,
       source: "entered",
     });
     expect(result.derived.heelHeight).toEqual({
-      value: 6.25,
+      value: 62.5,
       source: "entered",
     });
   });
@@ -90,7 +90,7 @@ describe("fit stage", () => {
     const result = calculateFit(record, calculateFootSize(record));
 
     expect(result.easePercent).toBe(20);
-    expect(result.easedCircumferenceCm).toBe(17.6);
+    expect(result.easedCircumferenceMm).toBe(176);
     expect(result.baseStitches).toBeCloseTo(52.8);
     expect(result.roundedStitches).toBe(52);
   });
@@ -103,7 +103,10 @@ describe("fit stage", () => {
   ] as const)("rounds a base count to the %s repeat", (ribbing, expected) => {
     const record: CalculatorRecord = {
       ...DEFAULT_RECORD,
-      measurements: { ...DEFAULT_RECORD.measurements, footCircumferenceCm: 10 },
+      measurements: {
+        ...DEFAULT_RECORD.measurements,
+        footCircumferenceMm: 100,
+      },
       tension: {
         ...DEFAULT_RECORD.tension,
         stitchesPer10Cm: 10,
@@ -126,12 +129,12 @@ describe("construction definitions", () => {
       construction: {
         ...DEFAULT_RECORD.construction,
         cuffStyle: "folded",
-        cuffLengthCm: 6,
+        cuffLengthMm: 60,
       },
     });
 
-    expect(ribbed.sections.cuff.lengthCm).toBe(5);
-    expect(folded.sections.cuff.lengthCm).toBe(6);
+    expect(ribbed.sections.cuff.lengthMm).toBe(50);
+    expect(folded.sections.cuff.lengthMm).toBe(60);
   });
 
   it("uses configured cuff and fixed leg lengths", () => {
@@ -139,20 +142,20 @@ describe("construction definitions", () => {
       ...DEFAULT_RECORD,
       measurements: {
         ...DEFAULT_RECORD.measurements,
-        ankleCircumferenceCm: 10,
-        highCalfCircumferenceCm: 40,
+        ankleCircumferenceMm: 100,
+        highCalfCircumferenceMm: 400,
       },
       construction: {
         ...DEFAULT_RECORD.construction,
-        cuffLengthCm: 7.5,
-        legLengthCm: 12,
+        cuffLengthMm: 75,
+        legLengthMm: 120,
       },
     };
 
     const result = calculateStitches(record);
 
-    expect(result.sections.cuff.lengthCm).toBe(7.5);
-    expect(result.sections.leg.lengthCm).toBe(12);
+    expect(result.sections.cuff.lengthMm).toBe(75);
+    expect(result.sections.leg.lengthMm).toBe(120);
     expect(result.sections.cuff.rows).toBe(32);
     expect(result.sections.leg.rows).toBe(50);
   });

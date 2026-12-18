@@ -1,4 +1,3 @@
-import { useDataPersistence } from "@/hooks/UseDataPersistence";
 import { CalculatorRecord } from "@/lib/domain";
 import { parseImportedRecord } from "@/lib/validation";
 import * as DocumentPicker from "expo-document-picker";
@@ -8,14 +7,19 @@ import { Platform } from "react-native";
 import { BasicButton } from "./ui/BasicButton";
 
 type Props = {
+  record: CalculatorRecord;
   //   onMessageUpdate: (mesage: string) => void;
   onExported: () => void;
   onImported: (data: CalculatorRecord) => void;
-  onError: () => void;
+  onError: (message: string) => void;
 };
 
-export function ImportExportData({ onImported }: Props) {
-  const { record } = useDataPersistence();
+export function ImportExportData({
+  record,
+  onImported,
+  onExported,
+  onError,
+}: Props) {
 
   async function ImportData() {
     try {
@@ -26,15 +30,13 @@ export function ImportExportData({ onImported }: Props) {
       });
 
       if (result.canceled) {
-        console.log("Cancelled");
         return;
       }
 
       const successResult =
         result as DocumentPicker.DocumentPickerSuccessResult;
       if (successResult.assets.length !== 1) {
-        console.log("Incorrect number of files selected");
-        return;
+        throw new Error("Select exactly one JSON file to import.");
       }
 
       const asset = result.assets[0];
@@ -57,7 +59,9 @@ export function ImportExportData({ onImported }: Props) {
       const data = parseImportedRecord(fileString);
       onImported(data);
     } catch (error) {
-      console.error(error);
+      onError(
+        error instanceof Error ? error.message : "Could not import this file.",
+      );
     }
   }
 
@@ -94,9 +98,11 @@ export function ImportExportData({ onImported }: Props) {
           //      Alert.alert('Sharing Unavailable', `Saved to ${file.uri}`);
         }
       }
+      onExported();
     } catch (error) {
-      console.error("Error exporting JSON file:", error);
-      //Alert.alert('Error', 'Failed to export JSON file.');
+      onError(
+        error instanceof Error ? error.message : "Could not export this file.",
+      );
     }
   }
 

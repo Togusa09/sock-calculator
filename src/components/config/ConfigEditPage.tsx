@@ -37,6 +37,9 @@ export function ConfigEditPage<T>({
   return (
     <ConfigShell title={`Edit ${entityLabel.toLowerCase()}`}>
       {state.status === "loading" && <Text>Loading…</Text>}
+      {state.status === "error" && (
+        <Text accessibilityRole="alert">{state.error}</Text>
+      )}
       {state.status === "notFound" && (
         <ConfigNotFound
           entityLabel={entityLabel}
@@ -67,7 +70,7 @@ type EditorProps<T> = Pick<
   initialName: string;
   initialData: T;
   exceptId?: string;
-  onSave: (name: string, data: T) => void;
+  onSave: (name: string, data: T) => unknown;
 };
 
 export function ConfigEditor<T>({
@@ -87,6 +90,7 @@ export function ConfigEditor<T>({
   const [saved, setSaved] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [nameTaken, setNameTaken] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   const errors = [
     ...(name.trim() ? [] : ["Name is required."]),
@@ -98,26 +102,44 @@ export function ConfigEditor<T>({
 
   useEffect(() => {
     async function checkNameTaken() {
-      const taken = await isNameTaken(type, name, exceptId);
-      setNameTaken(taken);
+      try {
+        setNameTaken(await isNameTaken(type, name, exceptId));
+      } catch (error) {
+        setStorageError(
+          error instanceof Error
+            ? error.message
+            : "Saved items could not be checked.",
+        );
+      }
     }
-    checkNameTaken();
+    void checkNameTaken();
   }, [type, name, exceptId]);
 
-  function handleSave() {
+  async function handleSave() {
     setShowErrors(true);
     if (errors.length > 0) return;
-    onSave(name.trim(), data);
-    setSaved(true);
+    try {
+      await onSave(name.trim(), data);
+      setStorageError(null);
+      setSaved(true);
+    } catch (error) {
+      setStorageError(
+        error instanceof Error
+          ? error.message
+          : "Saved item could not be updated.",
+      );
+    }
   }
 
   function changeName(value: string) {
     setSaved(false);
+    setStorageError(null);
     setName(value);
   }
 
   function changeData(value: T) {
     setSaved(false);
+    setStorageError(null);
     setData(value);
   }
 
@@ -135,6 +157,11 @@ export function ConfigEditor<T>({
       {showErrors && errors.length > 0 && (
         <View accessibilityRole="alert">
           <Text style={themedStyles.error}>{errors[0]}</Text>
+        </View>
+      )}
+      {storageError !== null && (
+        <View accessibilityRole="alert">
+          <Text style={themedStyles.error}>{storageError}</Text>
         </View>
       )}
       {saved && <Text accessibilityRole="status">Saved.</Text>}

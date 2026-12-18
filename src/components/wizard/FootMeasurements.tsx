@@ -7,7 +7,7 @@ import {
   type DisplayUnit,
   type Measurements,
 } from "@/lib/domain";
-import { fromCentimetres, toCentimetres } from "@/lib/units";
+import { fromMillimetres, toMillimetres } from "@/lib/units";
 import { Text } from "@/components/themed-text";
 import {
   useFieldControlStyle,
@@ -73,12 +73,10 @@ export function MeasurementInput({
           value={
             value === undefined
               ? ""
-              : String(Number(fromCentimetres(value, unit).toFixed(2)))
+              : String(Number(fromMillimetres(value, unit).toFixed(2)))
           }
           onChangeText={(text) =>
-            onChange(
-              text === "" ? undefined : toCentimetres(Number(text), unit),
-            )
+            onChange(text === "" ? undefined : toMillimetres(Number(text), unit))
           }
         />
       </LabeledUnitField>
@@ -130,16 +128,16 @@ export function FootMeasurements({ measurements, unit, onChange }: Props) {
       <MeasurementInput
         label="Foot length"
         unit={unit}
-        value={measurements.footLengthCm}
+        value={measurements.footLengthMm}
         required
-        onChange={(cm) => onChange({ footLengthCm: cm ?? 0 })}
+        onChange={(mm) => onChange({ footLengthMm: mm ?? 0 })}
       />
       <MeasurementInput
         label="Ball circumference"
         unit={unit}
-        value={measurements.footCircumferenceCm}
+        value={measurements.footCircumferenceMm}
         required
-        onChange={(cm) => onChange({ footCircumferenceCm: cm ?? 0 })}
+        onChange={(mm) => onChange({ footCircumferenceMm: mm ?? 0 })}
       />
 
       <TouchableOpacity
@@ -156,44 +154,44 @@ export function FootMeasurements({ measurements, unit, onChange }: Props) {
           <MeasurementInput
             label="Heel diagonal"
             unit={unit}
-            value={measurements.heelDiagonalCm}
-            onChange={(cm) => onChange({ heelDiagonalCm: cm })}
+            value={measurements.heelDiagonalMm}
+            onChange={(mm) => onChange({ heelDiagonalMm: mm })}
           />
           <MeasurementInput
             label="Ankle circumference"
             unit={unit}
-            value={measurements.ankleCircumferenceCm}
-            onChange={(cm) => onChange({ ankleCircumferenceCm: cm })}
+            value={measurements.ankleCircumferenceMm}
+            onChange={(mm) => onChange({ ankleCircumferenceMm: mm })}
           />
           <MeasurementInput
             label="Heel height"
             unit={unit}
-            value={measurements.heelHeightCm}
-            onChange={(cm) => onChange({ heelHeightCm: cm })}
+            value={measurements.heelHeightMm}
+            onChange={(mm) => onChange({ heelHeightMm: mm })}
           />
           <MeasurementInput
             label="Instep circumference"
             unit={unit}
-            value={measurements.instepCircumferenceCm}
-            onChange={(cm) => onChange({ instepCircumferenceCm: cm })}
+            value={measurements.instepCircumferenceMm}
+            onChange={(mm) => onChange({ instepCircumferenceMm: mm })}
           />
           <MeasurementInput
             label="Toe length"
             unit={unit}
-            value={measurements.toeLengthCm}
-            onChange={(cm) => onChange({ toeLengthCm: cm })}
+            value={measurements.toeLengthMm}
+            onChange={(mm) => onChange({ toeLengthMm: mm })}
           />
           <MeasurementInput
             label="Low calf circumference"
             unit={unit}
-            value={measurements.lowCalfCircumferenceCm}
-            onChange={(cm) => onChange({ lowCalfCircumferenceCm: cm })}
+            value={measurements.lowCalfCircumferenceMm}
+            onChange={(mm) => onChange({ lowCalfCircumferenceMm: mm })}
           />
           <MeasurementInput
             label="High calf circumference"
             unit={unit}
-            value={measurements.highCalfCircumferenceCm}
-            onChange={(cm) => onChange({ highCalfCircumferenceCm: cm })}
+            value={measurements.highCalfCircumferenceMm}
+            onChange={(mm) => onChange({ highCalfCircumferenceMm: mm })}
           />
         </View>
       )}

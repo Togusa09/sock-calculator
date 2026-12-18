@@ -12,8 +12,8 @@ import {
   type ToeStyle,
 } from "./domain";
 
-function calculateRows(lengthCm: number, rowsPer10Cm: number): number {
-  return Math.round((lengthCm * rowsPer10Cm) / 10);
+function calculateRows(lengthMm: number, rowsPer10Cm: number): number {
+  return Math.round((lengthMm * rowsPer10Cm) / 100);
 }
 
 export type CuffDefinition = {
@@ -43,9 +43,9 @@ const ribbedCuff: CuffDefinition = {
   style: "ribbed",
   calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
-    lengthCm: record.construction.cuffLengthCm,
+    lengthMm: record.construction.cuffLengthMm,
     rows: calculateRows(
-      record.construction.cuffLengthCm,
+      record.construction.cuffLengthMm,
       record.tension.rowsPer10Cm,
     ),
     detail: `${record.construction.ribbing} rib`,
@@ -56,9 +56,9 @@ const foldedCuff: CuffDefinition = {
   style: "folded",
   calculate: (record, fit) => ({
     stitches: fit.roundedStitches,
-    lengthCm: record.construction.cuffLengthCm,
+    lengthMm: record.construction.cuffLengthMm,
     rows: calculateRows(
-      record.construction.cuffLengthCm,
+      record.construction.cuffLengthMm,
       record.tension.rowsPer10Cm,
     ),
     detail: "Folded cuff",
@@ -78,33 +78,33 @@ const gussettedHeel: HeelDefinition = {
     const ease = 1 - fit.easePercent / 100;
 
     const heelDiagonalStitches =
-      measurements.heelDiagonalCm === undefined
+      measurements.heelDiagonalMm === undefined
         ? fit.roundedStitches
         : Math.max(
             1,
             Math.round(
-              (measurements.heelDiagonalCm * ease * tension.stitchesPer10Cm) /
-                10,
+              (measurements.heelDiagonalMm * ease * tension.stitchesPer10Cm) /
+                100,
             ),
           );
 
     const pickupStitches =
-      measurements.heelDiagonalCm === undefined
+      measurements.heelDiagonalMm === undefined
         ? heelFlapStitches
         : Math.max(0, heelDiagonalStitches - heelTurnStitches - instepStitches);
 
     const pickupsPerSide = Math.round(pickupStitches / 2);
     const evenPickupStitches = pickupsPerSide * 2;
 
-    const heelFlapLengthCm = (pickupsPerSide * 10) / tension.stitchesPer10Cm;
+    const heelFlapLengthMm = (pickupsPerSide * 100) / tension.stitchesPer10Cm;
     const heelFlapRows = record.construction.heelFlapRows ?? evenPickupStitches;
 
     return {
       stitches: heelFlapStitches,
-      lengthCm: heelFlapLengthCm,
+      lengthMm: heelFlapLengthMm,
       heelFlapRows,
       detail:
-        measurements.heelDiagonalCm === undefined
+        measurements.heelDiagonalMm === undefined
           ? `Gusset flap fallback: ${heelFlapStitches} sts x ${heelFlapRows} rows, ${pickupsPerSide} pickups per side`
           : `Heel diagonal method: ${heelFlapStitches} sts x ${heelFlapRows} rows, ${pickupsPerSide} pickups per side, ${heelDiagonalStitches} sts at gusset, `,
       heelFlapStitches,
@@ -121,7 +121,7 @@ const afterthoughtHeel: HeelDefinition = {
   style: "afterthought",
   calculate: (_record, fit, derived) => ({
     stitches: fit.roundedStitches,
-    lengthCm: derived.heelHeight.value,
+    lengthMm: derived.heelHeight.value,
     heelFlapRows: 0,
     detail: "Afterthought heel: standard half-round shaping",
     heelFlapStitches: 0,
@@ -137,7 +137,7 @@ const shortRowHeel: HeelDefinition = {
   style: "short-row",
   calculate: (_record, fit, derived) => ({
     stitches: fit.roundedStitches,
-    lengthCm: derived.heelHeight.value,
+    lengthMm: derived.heelHeight.value,
     heelFlapRows: 0,
     detail: "Short-row heel: standard wedge shaping",
     heelFlapStitches: 0,
@@ -153,7 +153,7 @@ const roundToe: ToeDefinition = {
   style: "round",
   calculate: (record, fit, derived) => ({
     finalStitches: Math.max(8, Math.round(fit.roundedStitches / 3)),
-    lengthCm: record.construction.toeLengthCm ?? derived.toeLength.value,
+    lengthMm: record.construction.toeLengthMm ?? derived.toeLength.value,
     detail: "Round toe: decrease 4 stitches every second row",
   }),
 };
@@ -162,7 +162,7 @@ const starToe: ToeDefinition = {
   style: "star",
   calculate: (record, _fit, derived) => ({
     finalStitches: 8,
-    lengthCm: record.construction.toeLengthCm ?? derived.toeLength.value,
+    lengthMm: record.construction.toeLengthMm ?? derived.toeLength.value,
     detail: "Star toe: decrease evenly to 8 stitches",
   }),
 };
@@ -207,20 +207,20 @@ export function calculateConstruction(
     cuff,
     leg: {
       stitches: fit.roundedStitches,
-      lengthCm: record.construction.legLengthCm,
+      lengthMm: record.construction.legLengthMm,
       rows: calculateRows(
-        record.construction.legLengthCm,
+        record.construction.legLengthMm,
         record.tension.rowsPer10Cm,
       ),
     },
     heel,
     foot: {
       stitches: fit.roundedStitches,
-      lengthCm: Math.max(
+      lengthMm: Math.max(
         0,
-        record.measurements.footLengthCm -
+        record.measurements.footLengthMm -
           derived.heelHeight.value -
-          toe.lengthCm,
+          toe.lengthMm,
       ),
     },
     toe,

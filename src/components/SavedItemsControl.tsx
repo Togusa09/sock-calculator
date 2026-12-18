@@ -78,6 +78,7 @@ export function SavedItemsControl<T>({
   const [open, setOpen] = useState(false);
   const [loadedItem, setLoadedItem] = useState<LibraryItem<T> | null>(null);
   const [confirmingNew, setConfirmingNew] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const isDirty =
     loadedItem !== null &&
@@ -96,7 +97,16 @@ export function SavedItemsControl<T>({
   }, [loadedItem, isDirty]);
 
   async function refresh() {
-    setItems(await listItems<T>(type));
+    try {
+      setItems(await listItems<T>(type));
+      setError(null);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Saved items could not be loaded.",
+      );
+    }
   }
 
   async function handleSave() {
@@ -107,11 +117,19 @@ export function SavedItemsControl<T>({
         type,
         items.map((item) => item.name),
       );
-    const saved = await saveItem(type, data, name);
-    await refresh();
-    setNameDraft("");
-    setLoadedItem(saved);
-    onSaved?.(saved);
+    try {
+      const saved = await saveItem(type, data, name);
+      await refresh();
+      setNameDraft("");
+      setLoadedItem(saved);
+      onSaved?.(saved);
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Saved item could not be saved.",
+      );
+    }
   }
 
   function toggleOpen() {
@@ -120,17 +138,26 @@ export function SavedItemsControl<T>({
   }
 
   function handleLoad(item: LibraryItem<T>) {
+    setError(null);
     onLoad(item.data, item);
     setLoadedItem(item);
     setNameDraft(item.name);
     setOpen(false);
   }
 
-  function handleDelete(id: string) {
-    if (onDelete) onDelete(id);
-    else deleteItem(type, id);
-    if (loadedItem?.id === id) setLoadedItem(null);
-    refresh();
+  async function handleDelete(id: string) {
+    try {
+      if (onDelete) onDelete(id);
+      else await deleteItem(type, id);
+      if (loadedItem?.id === id) setLoadedItem(null);
+      await refresh();
+    } catch (deleteError) {
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Saved item could not be deleted.",
+      );
+    }
   }
 
   function handleNew() {
@@ -142,6 +169,7 @@ export function SavedItemsControl<T>({
   }
 
   function startNew() {
+    setError(null);
     onLoad(defaultData);
     setLoadedItem(null);
     setNameDraft("");
@@ -160,6 +188,7 @@ export function SavedItemsControl<T>({
           onPress={toggleOpen}
         >{`Manage Existing ${camelToDescription(type)}`}</BasicButton>
       </View>
+      {error !== null && <Text accessibilityRole="alert">{error}</Text>}
 
       <Modal
         visible={open}
@@ -254,10 +283,20 @@ export function SavedItemsControl<T>({
               <Pressable
                 accessibilityRole="button"
                 onPress={async () => {
-                  if (loadedItem)
-                    onSaved?.(await saveItem(type, data, loadedItem.name));
-                  setConfirmingNew(false);
-                  startNew();
+                  try {
+                    if (loadedItem)
+                      onSaved?.(
+                        await saveItem(type, data, loadedItem.name),
+                      );
+                    setConfirmingNew(false);
+                    startNew();
+                  } catch (saveError) {
+                    setError(
+                      saveError instanceof Error
+                        ? saveError.message
+                        : "Saved item could not be saved.",
+                    );
+                  }
                 }}
               >
                 <Text>Save</Text>

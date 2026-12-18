@@ -43,6 +43,7 @@ const displayUnits = [
 export default function Home() {
   const {
     record,
+    persistenceError,
     setRecord,
     updateRecord,
     updateMeasurements,
@@ -134,14 +135,18 @@ export default function Home() {
             </FeatureToggle>
 
             <ImportExportData
+              record={record}
               onImported={(data) => setRecord(data)}
-              onError={() => {}}
+              onError={setMessage}
               onExported={() => {}}
             />
           </View>
         </View>
 
         {message !== "" && <Text accessibilityRole="text">{message}</Text>}
+        {persistenceError !== null && (
+          <Text accessibilityRole="alert">{persistenceError}</Text>
+        )}
 
         <View>
           <Wizard

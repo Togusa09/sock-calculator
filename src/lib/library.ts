@@ -1,5 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { SavedTension, YarnProfile, YarnTension } from "./domain";
+import {
+  migrateV1Construction,
+  migrateV1Measurements,
+  parseCalculatorRecord,
+} from "./validation";
 
 export type LibraryItemType =
   | "measurements"
@@ -11,9 +16,13 @@ export type LibraryItemType =
 export type LibraryItem<T> = {
   id: string;
   name: string;
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   updatedAt: string;
   data: T;
+};
+
+type StoredLibraryItem = Omit<LibraryItem<unknown>, "schemaVersion"> & {
+  schemaVersion: 1 | 2;
 };
 
 const STORAGE_PREFIX = "sock-calculator-library-";
@@ -26,34 +35,113 @@ const NAME_PREFIXES: Record<LibraryItemType, string> = {
   yarnProfile: "Yarn profile",
 };
 
-function storageKey(type: LibraryItemType): string {
-  return `${STORAGE_PREFIX}${type}-v1`;
+function storageKey(type: LibraryItemType, version: 1 | 2): string {
+  return `${STORAGE_PREFIX}${type}-v${version}`;
 }
 
-function isLibraryItem(value: unknown): value is LibraryItem<unknown> {
+function currentSchemaVersion(type: LibraryItemType): 1 | 2 {
+  return type === "measurements" ||
+    type === "construction" ||
+    type === "project"
+    ? 2
+    : 1;
+}
+
+function isStoredLibraryItem(value: unknown): value is StoredLibraryItem {
   return (
     !!value &&
     typeof value === "object" &&
     "id" in value &&
+    typeof value.id === "string" &&
     "name" in value &&
+    typeof value.name === "string" &&
     "schemaVersion" in value &&
+    (value.schemaVersion === 1 || value.schemaVersion === 2) &&
+    "updatedAt" in value &&
+    typeof value.updatedAt === "string" &&
     "data" in value
   );
 }
 
-/** Reads and parses the stored array, dropping anything unparsable rather than throwing. */
+async function readStoredItems(
+  type: LibraryItemType,
+  key: string,
+): Promise<StoredLibraryItem[] | null> {
+  const raw = await AsyncStorage.getItem(key);
+  if (raw === null) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(`Saved ${type} data is not valid JSON.`);
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isStoredLibraryItem))
+    throw new Error(`Saved ${type} data has an invalid shape.`);
+  return parsed;
+}
+
+function migrateLibraryItem(
+  type: LibraryItemType,
+  item: StoredLibraryItem,
+): LibraryItem<unknown> {
+  if (currentSchemaVersion(type) === 1 || item.schemaVersion === 2)
+    return { ...item, schemaVersion: currentSchemaVersion(type) };
+
+  let data = item.data;
+  switch (type) {
+    case "measurements":
+      data = migrateV1Measurements(data);
+      break;
+    case "construction":
+      data = migrateV1Construction(data);
+      break;
+    case "project":
+      data = parseCalculatorRecord(data);
+      break;
+    case "tension":
+    case "yarnProfile":
+      break;
+  }
+
+  return { ...item, schemaVersion: 2, data };
+}
+
+async function persist<T>(
+  type: LibraryItemType,
+  items: LibraryItem<T>[],
+): Promise<void> {
+  await AsyncStorage.setItem(
+    storageKey(type, currentSchemaVersion(type)),
+    JSON.stringify(items),
+  );
+}
+
+/** Reads, migrates, and persists the stored items before returning them. */
 export async function listItems<T>(
   type: LibraryItemType,
 ): Promise<LibraryItem<T>[]> {
-  const raw = await AsyncStorage.getItem(storageKey(type));
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isLibraryItem) as LibraryItem<T>[];
-  } catch {
-    return [];
+  const version = currentSchemaVersion(type);
+  const currentItems = await readStoredItems(type, storageKey(type, version));
+  if (currentItems) {
+    const migratedItems = currentItems.map((item) =>
+      migrateLibraryItem(type, item),
+    );
+    if (currentItems.some((item) => item.schemaVersion !== version))
+      await persist(type, migratedItems);
+    return migratedItems as LibraryItem<T>[];
   }
+
+  if (version === 1) return [];
+  const legacyItems = await readStoredItems(type, storageKey(type, 1));
+  if (!legacyItems) return [];
+
+  const migratedItems = legacyItems.map((item) =>
+    migrateLibraryItem(type, item),
+  );
+  await persist(type, migratedItems);
+  await AsyncStorage.removeItem(storageKey(type, 1));
+  return migratedItems as LibraryItem<T>[];
 }
 
 export async function readItem<T>(
@@ -61,12 +149,7 @@ export async function readItem<T>(
   id: string,
 ): Promise<LibraryItem<T> | undefined> {
   const items = await listItems<T>(type);
-  const item = items.find((i) => i.id === id);
-  return item;
-}
-
-function persist<T>(type: LibraryItemType, items: LibraryItem<T>[]): void {
-  AsyncStorage.setItem(storageKey(type), JSON.stringify(items));
+  return items.find((item) => item.id === id);
 }
 
 /** Finds the lowest two-digit number not already used by an existing "<prefix> NN" name. */
@@ -104,14 +187,14 @@ export async function saveItem<T>(
   const saved: LibraryItem<T> = {
     id: existing?.id ?? window.crypto.randomUUID(),
     name: resolvedName,
-    schemaVersion: 1,
+    schemaVersion: currentSchemaVersion(type),
     updatedAt: new Date().toISOString(),
     data,
   };
   const nextItems = existing
     ? items.map((item) => (item.id === existing.id ? saved : item))
     : [...items, saved];
-  persist(type, nextItems);
+  await persist(type, nextItems);
   return saved;
 }
 
@@ -139,11 +222,11 @@ export async function updateItem<T>(
   const updated: LibraryItem<T> = {
     id,
     name: name.trim(),
-    schemaVersion: 1,
+    schemaVersion: currentSchemaVersion(type),
     updatedAt: new Date().toISOString(),
     data,
   };
-  persist(
+  await persist(
     type,
     items.map((item) => (item.id === id ? updated : item)),
   );
@@ -155,7 +238,7 @@ export async function deleteItem(
   id: string,
 ): Promise<void> {
   const items = await listItems(type);
-  persist(
+  await persist(
     type,
     items.filter((item) => item.id !== id),
   );
@@ -190,7 +273,7 @@ export async function saveTension(
 export async function deleteYarnProfile(id: string): Promise<void> {
   await deleteItem("yarnProfile", id);
   const tensions = await listItems<SavedTension>("tension");
-  persist(
+  await persist(
     "tension",
     tensions.filter((item) => item.data.yarnProfileId !== id),
   );

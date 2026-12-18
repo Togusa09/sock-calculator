@@ -93,11 +93,11 @@ export function ResultsPanel({ result, unit, validation }: Props) {
 
       <View>
         <LabeledField label="Target foot circumference">
-          <Text>{formatMeasurement(result.easedCircumferenceCm, unit)}</Text>
+          <Text>{formatMeasurement(result.easedCircumferenceMm, unit)}</Text>
         </LabeledField>
         <Text>
           {result.easePercent}% negative ease applied to{" "}
-          {formatMeasurement(result.targetCircumferenceCm, unit)}
+          {formatMeasurement(result.targetCircumferenceMm, unit)}
         </Text>
       </View>
 
@@ -140,7 +140,7 @@ export function ResultsPanel({ result, unit, validation }: Props) {
         <SectionRow
           label="Cuff"
           detail={`${sections.cuff.detail} (${formatMeasurement(
-            sections.cuff.lengthCm,
+            sections.cuff.lengthMm,
             unit,
           )} working length)`}
           stitches={sections.cuff.stitches}
@@ -148,7 +148,7 @@ export function ResultsPanel({ result, unit, validation }: Props) {
         />
         <SectionRow
           label="Leg"
-          detail={`${formatMeasurement(sections.leg.lengthCm, unit)} working length`}
+          detail={`${formatMeasurement(sections.leg.lengthMm, unit)} working length`}
           stitches={sections.leg.stitches}
           rows={sections.leg.rows}
         />
@@ -159,7 +159,7 @@ export function ResultsPanel({ result, unit, validation }: Props) {
         />
         <SectionRow
           label="Foot"
-          detail={`${formatMeasurement(sections.foot.lengthCm, unit)} working length`}
+          detail={`${formatMeasurement(sections.foot.lengthMm, unit)} working length`}
           stitches={sections.foot.stitches}
         />
         <SectionRow
