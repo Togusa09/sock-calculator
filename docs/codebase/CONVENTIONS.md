@@ -44,7 +44,22 @@ File naming is not fully uniform: hook files include both `UseDataPersistence.ts
 - The AsyncStorage mock forwards to the package's Jest mock; storage is cleared in relevant suites.
 - Current test tooling is Jest/`jest-expo`, despite stale repository instructions that still specify Vitest; see [`TESTING.md`](./TESTING.md).
 
-### 6) Evidence
+### 6) Form Controls
+
+Do not style `TextInput`, `Picker`, `Switch` or form buttons directly in a feature component. Use `src/components/ui/`:
+
+| Need | Component |
+|---|---|
+| Labelled row | `TextField`, `NumberField`, `SelectField`, `SwitchField` |
+| Length stored in centimetres | `MeasurementField` (converts for display, optional reset to default) |
+| Input without a visible label, e.g. in a table row | `TextControl`, `NumberControl`, `SelectControl` (accessible name required) |
+| Action or link | `BasicButton`, `NavButton` |
+| Form-level validation message | `FormError` |
+
+- Border, radius, height and padding come from `controlBase` in [`src/theme/styles.ts`](../../src/theme/styles.ts).
+- Choices for domain enums live in [`src/constants/selectOptions.ts`](../../src/constants/selectOptions.ts).
+
+### 7) Evidence
 
 - [`package.json`](../../package.json)
 - [`tsconfig.json`](../../tsconfig.json)

@@ -1,17 +1,15 @@
 import { ConfigNotFound, ConfigShell } from "@/components/config/ConfigShell";
 import { Text } from "@/components/themed-text";
-import LabeledField from "@/components/ui/LabeledField";
+import { BasicButton } from "@/components/ui/BasicButton";
+import { FormError } from "@/components/ui/FormError";
 import { NavButton } from "@/components/ui/NavButton";
+import { TextField } from "@/components/ui/TextField";
 import { useLibraryItem } from "@/hooks/UseLibraryItems";
 import { isNameTaken, updateItem, type LibraryItemType } from "@/lib/library";
-import {
-  useFieldControlStyle,
-  useThemeStyles,
-  sharedStyles,
-} from "@/theme/styles";
+import { sharedStyles } from "@/theme/styles";
 import type { Href } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { View } from "react-native";
 
 type Props<T> = {
   type: LibraryItemType;
@@ -80,8 +78,6 @@ export function ConfigEditor<T>({
   renderFields,
   onSave,
 }: EditorProps<T>) {
-  const fieldControl = useFieldControlStyle();
-  const themedStyles = useThemeStyles();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<T>(initialData);
   const [saved, setSaved] = useState(false);
@@ -123,29 +119,12 @@ export function ConfigEditor<T>({
 
   return (
     <View style={sharedStyles.column}>
-      <LabeledField label="Name" required responsive>
-        <TextInput
-          style={fieldControl}
-          accessibilityLabel="Name"
-          value={name}
-          onChangeText={changeName}
-        />
-      </LabeledField>
+      <TextField label="Name" required value={name} onChange={changeName} />
       {renderFields(data, changeData)}
-      {showErrors && errors.length > 0 && (
-        <View accessibilityRole="alert">
-          <Text style={themedStyles.error}>{errors[0]}</Text>
-        </View>
-      )}
+      {showErrors && <FormError message={errors[0]} />}
       {saved && <Text accessibilityRole="status">Saved.</Text>}
       <View style={sharedStyles.rowWrap}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleSave}
-          style={themedStyles.control}
-        >
-          <Text>Save</Text>
-        </Pressable>
+        <BasicButton onPress={handleSave}>Save</BasicButton>
         <NavButton href={indexHref}>Back to list</NavButton>
       </View>
     </View>

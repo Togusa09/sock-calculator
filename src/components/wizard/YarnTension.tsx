@@ -6,13 +6,12 @@ import {
 } from "@/lib/domain";
 import { describeYarnProfile, findTension, saveTension } from "@/lib/library";
 import { Text } from "@/components/themed-text";
-import { useFieldControlStyle } from "@/theme/styles";
 import { useEffect, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 import { LoadedItemInfo, SavedItemsControl } from "../SavedItemsControl";
-import LabeledField from "../ui/LabeledField";
+import { NumberField } from "../ui/NumberField";
 
 type Props = {
   tension: YarnTensionType;
@@ -37,7 +36,6 @@ export function YarnTension({
   const [lookupFound, setLookupFound] = useState(false);
 
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
-  const fieldControl = useFieldControlStyle();
 
   useEffect(() => {
     (async () => {
@@ -89,31 +87,25 @@ export function YarnTension({
               : "No saved tension for this yarn and needle size yet; enter a gauge and save it.")}
         </Text>
       )}
-      <LabeledField label="Stitches per 10 cm" required responsive>
-        <TextInput
-          style={fieldControl}
-          keyboardType="numeric"
-          value={String(tension.stitchesPer10Cm)}
-          onChangeText={(text) => onChange({ stitchesPer10Cm: Number(text) })}
-        />
-      </LabeledField>
-      <LabeledField label="Rows per 10 cm" required responsive>
-        <TextInput
-          style={fieldControl}
-          keyboardType="numeric"
-          value={String(tension.rowsPer10Cm)}
-          onChangeText={(text) => onChange({ rowsPer10Cm: Number(text) })}
-        />
-      </LabeledField>
-      <LabeledField label="Needle size (mm)" required responsive>
-        <TextInput
-          style={fieldControl}
-          testID="needle-size-field"
-          keyboardType="decimal-pad"
-          value={String(tension.needleSizeMm)}
-          onChangeText={(text) => onChange({ needleSizeMm: Number(text) })}
-        />
-      </LabeledField>
+      <NumberField
+        label="Stitches per 10 cm"
+        required
+        value={tension.stitchesPer10Cm}
+        onChange={(value) => onChange({ stitchesPer10Cm: value ?? 0 })}
+      />
+      <NumberField
+        label="Rows per 10 cm"
+        required
+        value={tension.rowsPer10Cm}
+        onChange={(value) => onChange({ rowsPer10Cm: value ?? 0 })}
+      />
+      <NumberField
+        label="Needle size (mm)"
+        required
+        testID="needle-size-field"
+        value={tension.needleSizeMm}
+        onChange={(value) => onChange({ needleSizeMm: value ?? 0 })}
+      />
       <Text>
         A swatch under 10 cm can be less accurate. The gauge above is stored in
         metric regardless of display unit.

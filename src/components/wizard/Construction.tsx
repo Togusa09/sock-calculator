@@ -2,27 +2,27 @@ import {
   SavedItemsControl,
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
-import { Text } from "@/components/themed-text";
-import LabeledField from "@/components/ui/LabeledField";
+import { MeasurementField } from "@/components/ui/MeasurementField";
+import { NumberField } from "@/components/ui/NumberField";
+import { SelectField } from "@/components/ui/SelectField";
+import { SwitchField } from "@/components/ui/SwitchField";
+import {
+  CUFF_STYLE_OPTIONS,
+  HEEL_STYLE_OPTIONS,
+  RIBBING_OPTIONS,
+  TOE_STYLE_OPTIONS,
+} from "@/constants/selectOptions";
 import {
   DEFAULT_CUFF_LENGTH_CM,
   DEFAULT_LEG_LENGTH_CM,
   DEFAULT_RECORD,
   withConstructionLengthDefaults,
   type ConstructionOptions,
-  type CuffStyle,
   type DisplayUnit,
-  type HeelStyle,
-  type Ribbing,
-  type ToeStyle,
 } from "@/lib/domain";
-import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { Switch, TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
-import { MeasurementInput } from "./FootMeasurements";
 
 type Props = {
   construction: ConstructionOptions;
@@ -38,7 +38,6 @@ export function Construction({
   onChange,
 }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
-  const fieldControl = useFieldControlStyle();
 
   return (
     <Panel>
@@ -56,27 +55,23 @@ export function Construction({
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>
-      <LabeledField label="Cuff style" required responsive>
-        <Picker
-          style={fieldControl}
-          selectedValue={construction.cuffStyle}
-          testID="construction-cuff-style"
-          onValueChange={(cuffStyle) => {
-            const nextStyle = cuffStyle as CuffStyle;
-            const cuffLengthCm =
-              construction.cuffLengthCm ===
-              DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
-                ? DEFAULT_CUFF_LENGTH_CM[nextStyle]
-                : construction.cuffLengthCm;
-            onChange({ cuffStyle: nextStyle, cuffLengthCm });
-          }}
-        >
-          <Picker.Item label="Ribbed cuff" value="ribbed" />
-          <Picker.Item label="Folded cuff" value="folded" />
-        </Picker>
-      </LabeledField>
+      <SelectField
+        label="Cuff style"
+        required
+        testID="construction-cuff-style"
+        options={CUFF_STYLE_OPTIONS}
+        value={construction.cuffStyle}
+        onChange={(cuffStyle) => {
+          const cuffLengthCm =
+            construction.cuffLengthCm ===
+            DEFAULT_CUFF_LENGTH_CM[construction.cuffStyle]
+              ? DEFAULT_CUFF_LENGTH_CM[cuffStyle]
+              : construction.cuffLengthCm;
+          onChange({ cuffStyle, cuffLengthCm });
+        }}
+      />
 
-      <MeasurementInput
+      <MeasurementField
         label="Cuff length"
         value={construction.cuffLengthCm}
         unit={unit}
@@ -87,7 +82,7 @@ export function Construction({
         }
       />
 
-      <MeasurementInput
+      <MeasurementField
         label="Leg length"
         value={construction.legLengthCm}
         unit={unit}
@@ -97,92 +92,48 @@ export function Construction({
       />
 
       {construction.cuffStyle === "ribbed" && (
-        <View testID="construction-ribbing-field">
-          <LabeledField
-            label="Ribbing repeat"
-            required
-            responsive
-            testID="construction-ribbing-repeat-field"
-          >
-            <Picker
-              selectedValue={construction.ribbing}
-              style={fieldControl}
-              onValueChange={(ribbing) =>
-                onChange({ ribbing: ribbing as Ribbing })
-              }
-            >
-              <Picker.Item label="1x1" value="1x1" />
-              <Picker.Item label="1x2" value="1x2" />
-              <Picker.Item label="2x2" value="2x2" />
-              <Picker.Item label="3x3" value="3x3" />
-            </Picker>
-          </LabeledField>
-        </View>
+        <SelectField
+          label="Ribbing repeat"
+          required
+          options={RIBBING_OPTIONS}
+          value={construction.ribbing}
+          onChange={(ribbing) => onChange({ ribbing })}
+        />
       )}
 
-      <LabeledField
+      <SelectField
         label="Heel style"
         required
-        responsive
-        testID="construction-heel-style-field"
-      >
-        <Picker
-          style={fieldControl}
-          selectedValue={construction.heelStyle}
-          onValueChange={(heelStyle) =>
-            onChange({ heelStyle: heelStyle as HeelStyle })
-          }
-        >
-          <Picker.Item label="Gussetted" value="gussetted" />
-          <Picker.Item label="Afterthought" value="afterthought" />
-          <Picker.Item label="Short-row" value="short-row" />
-        </Picker>
-      </LabeledField>
+        options={HEEL_STYLE_OPTIONS}
+        value={construction.heelStyle}
+        onChange={(heelStyle) => onChange({ heelStyle })}
+      />
 
-      <LabeledField
+      <SelectField
         label="Toe style"
         required
-        responsive
-        testID="construction-toe-style-field"
-      >
-        <Picker
-          style={fieldControl}
-          selectedValue={construction.toeStyle}
-          onValueChange={(toeStyle) =>
-            onChange({ toeStyle: toeStyle as ToeStyle })
-          }
-        >
-          <Picker.Item label="Round" value="round" />
-          <Picker.Item label="Star" value="star" />
-        </Picker>
-      </LabeledField>
+        options={TOE_STYLE_OPTIONS}
+        value={construction.toeStyle}
+        onChange={(toeStyle) => onChange({ toeStyle })}
+      />
 
-      <View style={sharedStyles.rowWrap}>
-        <Switch
-          accessibilityLabel="Override project ease"
-          value={construction.negativeEasePercent !== undefined}
-          onValueChange={(checked) =>
-            onChange({
-              negativeEasePercent: checked ? tensionNegativeEase : undefined,
-            })
-          }
-        />
-        <Text>Override project ease</Text>
-      </View>
+      <SwitchField
+        label="Override project ease"
+        value={construction.negativeEasePercent !== undefined}
+        onChange={(checked) =>
+          onChange({
+            negativeEasePercent: checked ? tensionNegativeEase : undefined,
+          })
+        }
+      />
 
       {construction.negativeEasePercent !== undefined && (
-        <View>
-          <LabeledField label="Project negative ease (%)" responsive>
-            <TextInput
-              style={fieldControl}
-              keyboardType="numeric"
-              value={String(construction.negativeEasePercent)}
-              onChangeText={(text) =>
-                onChange({ negativeEasePercent: Number(text) })
-              }
-            />
-          </LabeledField>
-        </View>
+        <NumberField
+          label="Project negative ease (%)"
+          value={construction.negativeEasePercent}
+          // Clearing means 0; `undefined` would switch the override off.
+          onChange={(value) => onChange({ negativeEasePercent: value ?? 0 })}
+        />
       )}
     </Panel>
   );

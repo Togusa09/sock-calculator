@@ -2,23 +2,17 @@ import {
   SavedItemsControl,
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
-import LabeledField from "@/components/ui/LabeledField";
+import { YarnProfileForm } from "@/components/config/YarnProfileForm";
+import { FormError } from "@/components/ui/FormError";
 import {
   DEFAULT_YARN_PROFILE,
-  YarnWeightUnit,
   type YarnProfile as YarnProfileData,
 } from "@/lib/domain";
 import { deleteYarnProfile, LibraryItem } from "@/lib/library";
 import { validateYarnProfile } from "@/lib/validation";
-import { Text } from "@/components/themed-text";
-import { useFieldControlStyle } from "@/theme/styles";
-import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
-
-import { MaterialMixEditor } from "./MaterialMixEditor";
 
 type Props = {
   profile: YarnProfileData;
@@ -30,7 +24,6 @@ type Props = {
 export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const errors = validateYarnProfile(profile);
-  const fieldControl = useFieldControlStyle();
 
   function handleDelete(id: string) {
     deleteYarnProfile(id);
@@ -57,35 +50,8 @@ export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>
-      <View testID="yarn-manufacturer-field">
-        <LabeledField label="Manufacturer" required responsive>
-          <TextInput
-            style={fieldControl}
-            value={profile.manufacturer}
-            onChangeText={(text) => onChange({ manufacturer: text })}
-          />
-        </LabeledField>
-      </View>
-      <View testID="yarn-weight-field">
-        <LabeledField label="Weight" responsive>
-          <Picker
-            style={fieldControl}
-            selectedValue={profile.weight}
-            onValueChange={(weight) =>
-              onChange({ weight: weight as YarnWeightUnit })
-            }
-          >
-            <Picker.Item label="Fingering" value="fingering" />
-            <Picker.Item label="DK" value="DK" />
-            <Picker.Item label="Worsted" value="worsted" />
-          </Picker>
-        </LabeledField>
-      </View>
-      <MaterialMixEditor
-        materials={profile.materials}
-        onChange={(materials) => onChange({ materials })}
-      />
-      {errors.length > 0 && <Text>{errors[0]}</Text>}
+      <YarnProfileForm profile={profile} onChange={onChange} />
+      <FormError message={errors[0]} />
     </Panel>
   );
 }

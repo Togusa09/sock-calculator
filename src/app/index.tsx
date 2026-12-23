@@ -1,7 +1,6 @@
 import { FeatureToggle } from "@/components/FeatureToggle";
 import { ImportExportData } from "@/components/ImportExportData";
-import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
-import { Picker } from "@react-native-picker/picker";
+import { sharedStyles } from "@/theme/styles";
 
 import { ResultsPanel } from "@/components/ResultsPanel";
 import {
@@ -9,19 +8,19 @@ import {
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
 import { Text } from "@/components/themed-text";
-import LabeledField from "@/components/ui/LabeledField";
 import { NavButton } from "@/components/ui/NavButton";
+import { SelectField } from "@/components/ui/SelectField";
 import { Wizard, WizardStep } from "@/components/Wizard";
 import { Construction } from "@/components/wizard/Construction";
 import { FootMeasurements } from "@/components/wizard/FootMeasurements";
 import { YarnProfile } from "@/components/wizard/YarnProfile";
 import { YarnTension } from "@/components/wizard/YarnTension";
+import { DISPLAY_UNIT_OPTIONS } from "@/constants/selectOptions";
 import { useTheme } from "@/hooks/use-theme";
 import { calculateStitches } from "@/lib/calculations";
 import {
   DEFAULT_RECORD,
   DEFAULT_YARN_PROFILE,
-  DisplayUnit,
   withConstructionLengthDefaults,
 } from "@/lib/domain";
 import { validateRecord } from "@/lib/validation";
@@ -34,11 +33,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDataPersistence } from "../hooks/UseDataPersistence";
-
-const displayUnits = [
-  { label: "Metric", value: "metric" },
-  { label: "Imperial", value: "imperial" },
-];
 
 export default function Home() {
   const {
@@ -59,7 +53,6 @@ export default function Home() {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [targetY, setTargetY] = useState(0);
   const [wizardCompleted, setWizardCompleted] = useState(false);
-  const fieldControl = useFieldControlStyle();
   const theme = useTheme();
 
   const handleScroll = () => {
@@ -91,20 +84,13 @@ export default function Home() {
             )}
           </Text>
 
-          <LabeledField label="Display Unit" required>
-            <Picker
-              accessibilityLabel="Display Unit"
-              style={[fieldControl, styles.fitPicker]}
-              selectedValue={unit}
-              onValueChange={(value) =>
-                updateRecord({ displayUnit: value as DisplayUnit })
-              }
-            >
-              {displayUnits.map((f) => (
-                <Picker.Item key={f.value} label={f.label} value={f.value} />
-              ))}
-            </Picker>
-          </LabeledField>
+          <SelectField
+            label="Display Unit"
+            required
+            options={DISPLAY_UNIT_OPTIONS}
+            value={unit}
+            onChange={(displayUnit) => updateRecord({ displayUnit })}
+          />
 
           <SavedItemsControl
             type="project"
@@ -240,5 +226,4 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     padding: 16,
   },
-  fitPicker: { flexGrow: 1, minWidth: 150 },
 });

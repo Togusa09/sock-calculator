@@ -1,4 +1,4 @@
-import { TextInputProps } from "@expo/ui";
+import type { TextInputProps } from "react-native";
 
 export type AppInputType =
   | "text"

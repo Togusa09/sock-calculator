@@ -4,7 +4,7 @@ import {
 } from "@/components/config/ConfigEditPage";
 import { ConfigListPage } from "@/components/config/ConfigListPage";
 import { ConfigShell } from "@/components/config/ConfigShell";
-import { NumberField } from "@/components/NumberField";
+import { MeasurementField } from "@/components/ui/MeasurementField";
 import { saveItem } from "@/lib/library";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { act, Suspense } from "react";
@@ -71,7 +71,7 @@ describe("config pages", () => {
 
   it("renders a unit-aware accessible measurement field", async () => {
     await renderPage(
-      <NumberField
+      <MeasurementField
         label="Foot length"
         unit="metric"
         value={25}

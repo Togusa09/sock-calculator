@@ -1,8 +1,9 @@
-import type { YarnProfile, YarnWeightUnit } from "@/lib/domain";
-import { Picker } from "@react-native-picker/picker";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
-import { TextInput, View } from "react-native";
-import LabeledField from "../ui/LabeledField";
+import { SelectField } from "@/components/ui/SelectField";
+import { TextField } from "@/components/ui/TextField";
+import { YARN_WEIGHT_OPTIONS } from "@/constants/selectOptions";
+import type { YarnProfile } from "@/lib/domain";
+import { sharedStyles } from "@/theme/styles";
+import { View } from "react-native";
 import { MaterialMixEditor } from "../wizard/MaterialMixEditor";
 
 type Props = {
@@ -11,35 +12,21 @@ type Props = {
 };
 
 export function YarnProfileForm({ profile, onChange }: Props) {
-  const fieldControl = useFieldControlStyle();
   return (
     <View style={sharedStyles.column}>
-      <LabeledField label="Manufacturer" required responsive>
-        <TextInput
-          style={fieldControl}
-          accessibilityLabel="Manufacturer"
-          value={profile.manufacturer}
-          onChangeText={(text) => onChange({ ...profile, manufacturer: text })}
-        />
-      </LabeledField>
-      <LabeledField label="Weight" required responsive>
-        <Picker
-          accessibilityLabel="Weight"
-          style={fieldControl}
-          selectedValue={profile.weight}
-          onValueChange={(itemValue) =>
-            onChange({
-              ...profile,
-              weight: itemValue as YarnWeightUnit,
-            })
-          }
-        >
-          <Picker.Item label="Fingering" value="fingering" />
-          <Picker.Item label="DK" value="DK" />
-          <Picker.Item label="Worsted" value="worsted" />
-        </Picker>
-      </LabeledField>
-
+      <TextField
+        label="Manufacturer"
+        required
+        value={profile.manufacturer}
+        onChange={(manufacturer) => onChange({ ...profile, manufacturer })}
+      />
+      <SelectField
+        label="Weight"
+        required
+        options={YARN_WEIGHT_OPTIONS}
+        value={profile.weight}
+        onChange={(weight) => onChange({ ...profile, weight })}
+      />
       <MaterialMixEditor
         materials={profile.materials}
         onChange={(materials) => onChange({ ...profile, materials })}

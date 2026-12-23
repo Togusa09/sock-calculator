@@ -1,7 +1,9 @@
 import { Text } from "@/components/themed-text";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
-import { StyleSheet, TextInput, View } from "react-native";
+import { sharedStyles } from "@/theme/styles";
+import { StyleSheet, View } from "react-native";
 import { BasicButton } from "../ui/BasicButton";
+import { NumberControl } from "../ui/NumberControl";
+import { TextControl } from "../ui/TextControl";
 
 type Props = {
   materials: MaterialComponent[];
@@ -9,7 +11,6 @@ type Props = {
 };
 
 export function MaterialMixEditor({ materials, onChange }: Props) {
-  const fieldControl = useFieldControlStyle();
   const total = materials.reduce((sum, item) => sum + item.percent, 0);
 
   function updateRow(index: number, update: Partial<MaterialComponent>) {
@@ -28,20 +29,18 @@ export function MaterialMixEditor({ materials, onChange }: Props) {
           testID={`material-row-${index}`}
           style={[styles.materialRow]}
         >
-          <TextInput
-            style={[styles.textField, fieldControl]}
+          <TextControl
+            accessibilityLabel={`Material ${index + 1} name`}
             placeholder="Material name"
             value={item.material}
-            onChangeText={(text) => updateRow(index, { material: text })}
+            onChange={(material) => updateRow(index, { material })}
           />
-          <TextInput
-            style={[styles.textField, fieldControl]}
-            keyboardType="number-pad"
+          <NumberControl
+            accessibilityLabel={`Material ${index + 1} percentage`}
+            inputType="numeric"
             placeholder="0"
-            value={String(item.percent)}
-            onChangeText={(text) =>
-              updateRow(index, { percent: Number(text) || 0 })
-            }
+            value={item.percent}
+            onChange={(percent) => updateRow(index, { percent: percent || 0 })}
           />
           <Text style={styles.percent}>%</Text>
           {materials.length > 1 && (
@@ -94,14 +93,6 @@ const styles = StyleSheet.create({
 
     padding: 4,
     marginBottom: 4,
-  },
-  textField: {
-    flex: 1,
-    minWidth: 0,
-    paddingHorizontal: 8,
-    height: 40,
-    flexGrow: 1,
-    flexShrink: 1,
   },
   percent: {
     flexBasis: 1,

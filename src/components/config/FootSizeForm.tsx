@@ -1,10 +1,10 @@
-import { NumberField } from "@/components/NumberField";
+import { MeasurementField } from "@/components/ui/MeasurementField";
+import { SelectField } from "@/components/ui/SelectField";
+import { DISPLAY_UNIT_OPTIONS } from "@/constants/selectOptions";
 import type { DisplayUnit, Measurements } from "@/lib/domain";
-import { useFieldControlStyle, sharedStyles } from "@/theme/styles";
-import { Picker } from "@react-native-picker/picker";
+import { sharedStyles } from "@/theme/styles";
 import { useState } from "react";
 import { View } from "react-native";
-import LabeledField from "../ui/LabeledField";
 
 type Props = {
   measurements: Measurements;
@@ -31,23 +31,18 @@ const FIELDS: FieldDefinition[] = [
 
 export function FootSizeForm({ measurements, onChange }: Props) {
   const [unit, setUnit] = useState<DisplayUnit>("metric");
-  const fieldControl = useFieldControlStyle();
 
   return (
     <View style={sharedStyles.column}>
-      <LabeledField label="Display" required responsive>
-        <Picker
-          accessibilityLabel="Display"
-          style={fieldControl}
-          selectedValue={unit}
-          onValueChange={(value) => setUnit(value as DisplayUnit)}
-        >
-          <Picker.Item key="metric" label="Metric" value="metric" />
-          <Picker.Item key="imperial" label="Imperial" value="imperial" />
-        </Picker>
-      </LabeledField>
+      <SelectField
+        label="Display"
+        required
+        options={DISPLAY_UNIT_OPTIONS}
+        value={unit}
+        onChange={setUnit}
+      />
       {FIELDS.map(({ key, label, required }) => (
-        <NumberField
+        <MeasurementField
           key={key}
           label={label}
           required={required}

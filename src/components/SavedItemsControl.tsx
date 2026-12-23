@@ -9,17 +9,11 @@ import {
   type LibraryItemType,
 } from "@/lib/library";
 import { camelToDescription } from "@/lib/stringFormatting";
-import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
+import { sharedStyles } from "@/theme/styles";
 import { useEffect, useRef, useState } from "react";
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { BasicButton } from "./ui/BasicButton";
+import { TextControl } from "./ui/TextControl";
 
 export type LoadedItemInfo = {
   id?: string;
@@ -71,7 +65,6 @@ export function SavedItemsControl<T>({
   onDelete,
   onLoadedItemChange,
 }: Props<T>) {
-  const fieldControl = useFieldControlStyle();
   const theme = useTheme();
   const [items, setItems] = useState<LibraryItem<T>[]>([]);
   const [nameDraft, setNameDraft] = useState("");
@@ -191,11 +184,10 @@ export function SavedItemsControl<T>({
               </BasicButton>
             </View>
             <View style={sharedStyles.rowWrap}>
-              <TextInput
-                style={fieldControl}
+              <TextControl
                 placeholder="Name to save as…"
                 value={nameDraft}
-                onChangeText={setNameDraft}
+                onChange={setNameDraft}
                 accessibilityLabel="Name to save as"
               />
               <BasicButton onPress={handleSave}>Save</BasicButton>
@@ -251,8 +243,7 @@ export function SavedItemsControl<T>({
               >
                 Discard
               </BasicButton>
-              <Pressable
-                accessibilityRole="button"
+              <BasicButton
                 onPress={async () => {
                   if (loadedItem)
                     onSaved?.(await saveItem(type, data, loadedItem.name));
@@ -260,8 +251,8 @@ export function SavedItemsControl<T>({
                   startNew();
                 }}
               >
-                <Text>Save</Text>
-              </Pressable>
+                Save
+              </BasicButton>
             </View>
           </View>
         </View>
