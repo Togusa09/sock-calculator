@@ -65,6 +65,7 @@ export function validateRecord(record: CalculatorRecord): string[] {
   return errors;
 }
 
+/** Parses a record file. Throws unless it is complete and valid. */
 export function parseImportedRecord(value: string): CalculatorRecord {
   const parsed: unknown = JSON.parse(value);
   if (!parsed || typeof parsed !== "object" || !("schemaVersion" in parsed))
@@ -77,4 +78,60 @@ export function parseImportedRecord(value: string): CalculatorRecord {
   const errors = validateRecord(record);
   if (errors.length > 0) throw new Error(errors[0]);
   return record;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** JSON stores NaN as null: drop those, and show required numbers as 0. */
+function repairNumbers<T extends object>(section: T, required: (keyof T)[]): T {
+  const repaired = Object.fromEntries(
+    Object.entries(section).filter(([, value]) => value !== null),
+  ) as T;
+  return required.reduce(
+    (result, key) => ({ ...result, [key]: result[key] ?? 0 }),
+    repaired,
+  );
+}
+
+/**
+ * Parses the working record the app saved itself. The user may have left it
+ * half-finished, so invalid values are kept for them to correct; it only throws
+ * when the data can't be read as a record at all.
+ */
+export function parseSavedRecord(value: string): CalculatorRecord {
+  const parsed: unknown = JSON.parse(value);
+  if (
+    !isObject(parsed) ||
+    parsed.schemaVersion !== 1 ||
+    !isObject(parsed.measurements) ||
+    !isObject(parsed.tension) ||
+    !isObject(parsed.construction)
+  )
+    throw new Error("The saved calculator record can't be read.");
+
+  const { yarnProfile, ...record } = parsed as CalculatorRecord;
+  const hasReadableYarn =
+    isObject(yarnProfile) &&
+    typeof yarnProfile.manufacturer === "string" &&
+    Array.isArray(yarnProfile.materials) &&
+    yarnProfile.materials.every(isObject);
+  return {
+    ...record,
+    ...(hasReadableYarn && { yarnProfile }),
+    measurements: repairNumbers(record.measurements, [
+      "footLengthCm",
+      "footCircumferenceCm",
+    ]),
+    tension: repairNumbers(record.tension, [
+      "stitchesPer10Cm",
+      "rowsPer10Cm",
+      "needleSizeMm",
+      "negativeEasePercent",
+    ]),
+    construction: withConstructionLengthDefaults(
+      repairNumbers(record.construction, []),
+    ),
+  };
 }

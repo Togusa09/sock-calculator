@@ -1,4 +1,4 @@
-import { parseImportedRecord } from "@/lib/validation";
+import { parseSavedRecord } from "@/lib/validation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SetStateAction, useEffect, useState } from "react";
 import { CalculatorRecord, DEFAULT_RECORD } from "../lib/domain";
@@ -24,7 +24,7 @@ export function useDataPersistence(
       const saved = await AsyncStorage.getItem(storageKey);
       if (saved) {
         try {
-          setRecord(parseImportedRecord(saved));
+          setRecord(parseSavedRecord(saved));
         } catch {
           await AsyncStorage.removeItem(storageKey);
         }

@@ -3,7 +3,11 @@ import {
   withConstructionLengthDefaults,
   type CalculatorRecord,
 } from "./domain";
-import { parseImportedRecord, validateRecord } from "./validation";
+import {
+  parseImportedRecord,
+  parseSavedRecord,
+  validateRecord,
+} from "./validation";
 
 describe("record validation", () => {
   it("accepts the default record and valid JSON export", () => {
@@ -91,6 +95,64 @@ describe("record validation", () => {
       "Yarn manufacturer is required.",
       "Material percentages must add up to 100%.",
     ]);
+  });
+
+  it("restores an unfinished record that an import would reject", () => {
+    const unfinished: CalculatorRecord = {
+      ...DEFAULT_RECORD,
+      measurements: { ...DEFAULT_RECORD.measurements, footLengthCm: 0 },
+      yarnProfile: {
+        manufacturer: "",
+        weight: "DK",
+        materials: [{ material: "", percent: 60 }],
+      },
+    };
+    const json = JSON.stringify(unfinished);
+
+    expect(() => parseImportedRecord(json)).toThrow();
+    expect(parseSavedRecord(json)).toEqual(unfinished);
+    expect(validateRecord(parseSavedRecord(json))).not.toEqual([]);
+  });
+
+  it("repairs numbers an earlier version saved as null", () => {
+    const restored = parseSavedRecord(
+      JSON.stringify({
+        ...DEFAULT_RECORD,
+        measurements: {
+          footLengthCm: null,
+          footCircumferenceCm: 22,
+          toeLengthCm: null,
+        },
+      }),
+    );
+
+    expect(restored.measurements).toEqual({
+      footLengthCm: 0,
+      footCircumferenceCm: 22,
+    });
+  });
+
+  it("fills construction lengths when restoring an older record", () => {
+    const {
+      cuffLengthCm: _cuff,
+      legLengthCm: _leg,
+      ...legacy
+    } = DEFAULT_RECORD.construction;
+    expect(
+      parseSavedRecord(
+        JSON.stringify({ ...DEFAULT_RECORD, construction: legacy }),
+      ),
+    ).toEqual(DEFAULT_RECORD);
+  });
+
+  it.each([
+    "not json",
+    "null",
+    "{}",
+    JSON.stringify({ ...DEFAULT_RECORD, schemaVersion: 3 }),
+    JSON.stringify({ ...DEFAULT_RECORD, tension: null }),
+  ])("refuses to restore unreadable data: %s", (json) => {
+    expect(() => parseSavedRecord(json)).toThrow();
   });
 
   it("rejects unsupported record versions and malformed JSON", () => {

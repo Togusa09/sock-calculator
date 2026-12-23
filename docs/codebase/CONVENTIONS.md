@@ -30,7 +30,7 @@ File naming is not fully uniform: hook files include both `UseDataPersistence.ts
 
 ### 4) Error and Logging Conventions
 
-- Domain validation returns arrays of user-facing strings; `parseImportedRecord` throws on JSON parse or validation errors.
+- Domain validation returns arrays of user-facing strings; `parseImportedRecord` throws on JSON parse or validation errors. `parseSavedRecord` restores the working record and keeps invalid values, so unfinished projects survive a reload.
 - The persistence hook removes an unreadable active record after restore without reporting the failure in the UI.
 - `listItems` returns an empty list for invalid JSON or a non-array stored value; AsyncStorage operation failures are not consistently surfaced.
 - `ImportExportData` catches errors and logs them; the `onError` prop is declared but not called. The home route also logs the full imported data object.
