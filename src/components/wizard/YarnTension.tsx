@@ -37,14 +37,19 @@ export function YarnTension({
 
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
 
+  // While the needle size is being typed, keep looking up the size it had
+  // before, so "2" on the way to "2.5" doesn't load the 2 mm gauge.
+  const [sizeBeforeEdit, setSizeBeforeEdit] = useState<number | null>(null);
+  const lookupSizeMm = sizeBeforeEdit ?? tension.needleSizeMm;
+
   useEffect(() => {
     (async () => {
       const found = yarnProfileId
-        ? await findTension(yarnProfileId, tension.needleSizeMm)
+        ? await findTension(yarnProfileId, lookupSizeMm)
         : undefined;
       if (found) onChange(toGauge(found.data));
     })();
-  }, [yarnProfileId, tension.needleSizeMm, onChange]);
+  }, [yarnProfileId, lookupSizeMm, onChange]);
 
   function handleSave() {
     if (!yarnProfileId) return;
@@ -104,6 +109,8 @@ export function YarnTension({
         required
         testID="needle-size-field"
         value={tension.needleSizeMm}
+        onFocus={() => setSizeBeforeEdit(tension.needleSizeMm)}
+        onBlur={() => setSizeBeforeEdit(null)}
         onChange={(value) => onChange({ needleSizeMm: value ?? 0 })}
       />
       <Text>

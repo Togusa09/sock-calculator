@@ -36,11 +36,8 @@ export function MeasurementField({
         aria-required={required}
         hasError={!!error}
         testID={testID}
-        value={
-          value === undefined
-            ? undefined
-            : Number(fromCentimetres(value, unit).toFixed(2))
-        }
+        value={value === undefined ? undefined : fromCentimetres(value, unit)}
+        format={(length) => String(Number(length.toFixed(2)))}
         onChange={(next) =>
           onChange(next === undefined ? undefined : toCentimetres(next, unit))
         }
