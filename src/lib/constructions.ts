@@ -106,7 +106,7 @@ const gussettedHeel: HeelDefinition = {
       detail:
         measurements.heelDiagonalCm === undefined
           ? `Gusset flap fallback: ${heelFlapStitches} sts x ${heelFlapRows} rows, ${pickupsPerSide} pickups per side`
-          : `Heel diagonal method: ${heelFlapStitches} sts x ${heelFlapRows} rows, ${pickupsPerSide} pickups per side, ${heelDiagonalStitches} sts at gusset, `,
+          : `Heel diagonal method: ${heelFlapStitches} sts x ${heelFlapRows} rows, ${pickupsPerSide} pickups per side, ${heelDiagonalStitches} sts at gusset`,
       heelFlapStitches,
       instepStitches,
       heelTurnStitches,

@@ -17,6 +17,7 @@ test("all foot measurement fields use responsive layouts", async () => {
       measurements={DEFAULT_RECORD.measurements}
       unit="metric"
       onChange={onChange}
+      onLoad={jest.fn()}
     />,
   );
   await fireEvent.press(
@@ -56,6 +57,7 @@ test("imperial measurements display and convert to canonical centimeters", async
       measurements={DEFAULT_RECORD.measurements}
       unit="imperial"
       onChange={onChange}
+      onLoad={jest.fn()}
     />,
   );
 
@@ -74,6 +76,7 @@ test("clearing an optional measurement removes its entered value", async () => {
       measurements={DEFAULT_RECORD.measurements}
       unit="metric"
       onChange={onChange}
+      onLoad={jest.fn()}
     />,
   );
   await fireEvent.press(

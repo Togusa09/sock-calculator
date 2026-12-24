@@ -1,16 +1,22 @@
 import {
   DEFAULT_RECORD,
+  toGauge,
   type SavedTension,
   type YarnProfile,
   type YarnTension as YarnTensionType,
 } from "@/lib/domain";
 import { describeYarnProfile, findTension, saveTension } from "@/lib/library";
 import { Text } from "@/components/themed-text";
+import { STORAGE_ERROR } from "@/constants/messages";
+import { sharedStyles } from "@/theme/styles";
+import { isSameData } from "@/lib/isSameData";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
 import { LoadedItemInfo, SavedItemsControl } from "../SavedItemsControl";
+import { BasicButton } from "../ui/BasicButton";
+import { FormError } from "../ui/FormError";
 import { NumberField } from "../ui/NumberField";
 
 type Props = {
@@ -20,10 +26,18 @@ type Props = {
   onChange: (update: Partial<YarnTensionType>) => void;
 };
 
-function toGauge(saved: SavedTension): YarnTensionType {
-  const { yarnProfileId: _ignored, ...gauge } = saved;
-  void _ignored;
-  return gauge;
+/** Tensions saved before a yarn was chosen have no profile. */
+type LibraryTension = YarnTensionType & Partial<SavedTension>;
+
+function describeMatch(
+  match: SavedTension | undefined,
+  tension: YarnTensionType,
+): string {
+  if (!match)
+    return "No saved tension for this yarn and needle size yet; enter a gauge and save it.";
+  return isSameData(toGauge(match), toGauge(tension))
+    ? "This matches the saved tension for this yarn and needle size."
+    : "This differs from the saved tension for this yarn and needle size.";
 }
 
 export function YarnTension({
@@ -32,8 +46,11 @@ export function YarnTension({
   yarnProfileId,
   onChange,
 }: Props) {
-  const [status, setStatus] = useState("");
-  const [lookupFound, setLookupFound] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [match, setMatch] = useState<SavedTension | undefined>();
+  // Bumped when saved tensions change, to look the match up again.
+  const [libraryVersion, setLibraryVersion] = useState(0);
+  const libraryChanged = () => setLibraryVersion((version) => version + 1);
 
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
 
@@ -42,24 +59,41 @@ export function YarnTension({
   const [sizeBeforeEdit, setSizeBeforeEdit] = useState<number | null>(null);
   const lookupSizeMm = sizeBeforeEdit ?? tension.needleSizeMm;
 
+  // Only describes the match. Loading it here would replace the gauge of a
+  // project that has just been opened.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       const found = yarnProfileId
         ? await findTension(yarnProfileId, lookupSizeMm)
         : undefined;
-      if (found) onChange(toGauge(found.data));
+      if (!cancelled) setMatch(found?.data);
     })();
-  }, [yarnProfileId, lookupSizeMm, onChange]);
+    return () => {
+      cancelled = true;
+    };
+  }, [yarnProfileId, lookupSizeMm, libraryVersion]);
 
-  function handleSave() {
+  async function handleNeedleBlur() {
+    setSizeBeforeEdit(null);
+    if (!yarnProfileId || sizeBeforeEdit === tension.needleSizeMm) return;
+    const found = await findTension(yarnProfileId, tension.needleSizeMm);
+    if (found) onChange(toGauge(found.data));
+  }
+
+  async function handleSave() {
     if (!yarnProfileId) return;
-    saveTension(
-      yarnProfileId,
-      tension,
-      `${yarnProfile.manufacturer} ${yarnProfile.weight} @ ${tension.needleSizeMm} mm`,
-    );
-    setLookupFound(true);
-    setStatus("Tension saved.");
+    try {
+      await saveTension(
+        yarnProfileId,
+        toGauge(tension),
+        `${yarnProfile.manufacturer} ${yarnProfile.weight} @ ${tension.needleSizeMm} mm`,
+      );
+      setSaveFailed(false);
+      libraryChanged();
+    } catch {
+      setSaveFailed(true);
+    }
   }
 
   return (
@@ -75,23 +109,32 @@ export function YarnTension({
           }
           loadedItem={loadedItem}
         >
-          <SavedItemsControl
+          <SavedItemsControl<LibraryTension>
             type="tension"
-            data={tension}
+            data={{
+              ...toGauge(tension),
+              // The compact page only offers tensions linked to a yarn.
+              ...(yarnProfileId !== undefined && { yarnProfileId }),
+            }}
             defaultData={DEFAULT_RECORD.tension}
-            onLoad={onChange}
+            onLoad={(loaded) => onChange(toGauge(loaded))}
+            onSaved={libraryChanged}
+            onDeleted={libraryChanged}
             onLoadedItemChange={setLoadedItem}
           />
         </PanelHeading>
       </View>
       {yarnProfileId && (
-        <Text>
-          {status ||
-            (lookupFound
-              ? "Loaded saved tension for this yarn and needle size."
-              : "No saved tension for this yarn and needle size yet; enter a gauge and save it.")}
-        </Text>
+        <View>
+          <Text>{describeMatch(match, tension)}</Text>
+          <View style={sharedStyles.rowWrap}>
+            <BasicButton onPress={handleSave}>
+              Save for this yarn and needle
+            </BasicButton>
+          </View>
+        </View>
       )}
+      {saveFailed && <FormError message={STORAGE_ERROR} />}
       <NumberField
         label="Stitches per 10 cm"
         required
@@ -110,7 +153,7 @@ export function YarnTension({
         testID="needle-size-field"
         value={tension.needleSizeMm}
         onFocus={() => setSizeBeforeEdit(tension.needleSizeMm)}
-        onBlur={() => setSizeBeforeEdit(null)}
+        onBlur={handleNeedleBlur}
         onChange={(value) => onChange({ needleSizeMm: value ?? 0 })}
       />
       <Text>

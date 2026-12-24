@@ -57,6 +57,51 @@ describe("home page", () => {
     expect(JSON.parse((await AsyncStorage.getItem(key))!)).toEqual(unfinished);
   });
 
+  it("replaces every measurement when loading a saved foot size", async () => {
+    const key = "sock-calculator-record-v1";
+    await AsyncStorage.setItem(
+      key,
+      JSON.stringify({
+        ...DEFAULT_RECORD,
+        measurements: { ...DEFAULT_RECORD.measurements, heelDiagonalCm: 33 },
+      }),
+    );
+    const child = { footLengthCm: 16, footCircumferenceCm: 15 };
+    await saveItem("measurements", child, "Child");
+    await render(<Home />);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(10);
+    });
+
+    await fireEvent.press(screen.getAllByTestId("manage-existing-button")[1]);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Load Child" }),
+    );
+
+    expect(JSON.parse((await AsyncStorage.getItem(key))!).measurements).toEqual(
+      child,
+    );
+  });
+
+  it("reopens an unfinished saved project", async () => {
+    const measurements = { footLengthCm: 0, footCircumferenceCm: 19.5 };
+    await saveItem("project", { ...DEFAULT_RECORD, measurements }, "Draft");
+    await render(<Home />);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(10);
+    });
+
+    await fireEvent.press(screen.getAllByTestId("manage-existing-button")[0]);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Load Draft" }),
+    );
+
+    expect(screen.getByText(/Unfinished project loaded/)).toBeTruthy();
+    expect(screen.getByLabelText("Ball circumference")).toHaveDisplayValue(
+      "19.5",
+    );
+  });
+
   it("loads saved projects without construction lengths using defaults", async () => {
     const {
       cuffLengthCm: _cuffLengthCm,

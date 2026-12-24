@@ -18,9 +18,16 @@ type Props = {
   measurements: Measurements;
   unit: DisplayUnit;
   onChange: (update: Partial<Measurements>) => void;
+  /** Replaces every measurement, so none of the previous foot's are kept. */
+  onLoad: (measurements: Measurements) => void;
 };
 
-export function FootMeasurements({ measurements, unit, onChange }: Props) {
+export function FootMeasurements({
+  measurements,
+  unit,
+  onChange,
+  onLoad,
+}: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -36,7 +43,7 @@ export function FootMeasurements({ measurements, unit, onChange }: Props) {
           type="measurements"
           data={measurements}
           defaultData={DEFAULT_RECORD.measurements}
-          onLoad={onChange}
+          onLoad={onLoad}
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>

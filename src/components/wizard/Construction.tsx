@@ -29,6 +29,8 @@ type Props = {
   unit: DisplayUnit;
   tensionNegativeEase: number;
   onChange: (update: Partial<ConstructionOptions>) => void;
+  /** Replaces every option, so no previous override is kept. */
+  onLoad: (construction: ConstructionOptions) => void;
 };
 
 export function Construction({
@@ -36,6 +38,7 @@ export function Construction({
   unit,
   tensionNegativeEase,
   onChange,
+  onLoad,
 }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
 
@@ -51,7 +54,7 @@ export function Construction({
           type="construction"
           data={construction}
           defaultData={DEFAULT_RECORD.construction}
-          onLoad={(loaded) => onChange(withConstructionLengthDefaults(loaded))}
+          onLoad={(loaded) => onLoad(withConstructionLengthDefaults(loaded))}
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>

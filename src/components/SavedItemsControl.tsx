@@ -1,5 +1,7 @@
 import { Text } from "@/components/themed-text";
+import { STORAGE_ERROR } from "@/constants/messages";
 import { useTheme } from "@/hooks/use-theme";
+import { isSameData } from "@/lib/isSameData";
 import {
   deleteItem,
   listItems,
@@ -13,6 +15,7 @@ import { sharedStyles } from "@/theme/styles";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { BasicButton } from "./ui/BasicButton";
+import { FormError } from "./ui/FormError";
 import { TextControl } from "./ui/TextControl";
 
 export type LoadedItemInfo = {
@@ -25,16 +28,29 @@ type Props<T> = {
   type: LibraryItemType;
   data: T;
   defaultData: T;
-  onLoad: (data: T, item?: LibraryItem<T>) => void;
+  /**
+   * Receives a saved item, or `defaultData` when starting new. It must replace
+   * the current data, not merge into it. Return false if the item can't be used.
+   */
+  onLoad: (data: T, item?: LibraryItem<T>) => boolean | void;
   onSaved?: (item: LibraryItem<T>) => void;
-  onDelete?: (id: string) => void;
+  /** Deletes the item in place of the default, which removes only the item. */
+  onDelete?: (id: string) => Promise<void>;
+  onDeleted?: () => void;
   onLoadedItemChange?: (info: LoadedItemInfo | null) => void;
 };
 
 type SavedItemRecordProps<T> = {
   item: LibraryItem<T>;
   onLoad: (item: LibraryItem<T>) => void;
-  onDelete: (id: string) => void;
+  onDelete: (item: LibraryItem<T>) => void;
+};
+
+/** An action in the dialog that destroys saved data, waiting for a yes. */
+type Confirmation = {
+  message: string;
+  confirmLabel: string;
+  action: () => Promise<void>;
 };
 
 function SavedItemRecord<T>({
@@ -47,11 +63,17 @@ function SavedItemRecord<T>({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Load ${item.name}`}
+        style={styles.savedItemName}
         onPress={() => onLoad(item)}
       >
         <Text>{item.name}</Text>
       </Pressable>
-      <BasicButton onPress={() => onDelete(item.id)}>Delete</BasicButton>
+      <BasicButton
+        accessibilityLabel={`Delete ${item.name}`}
+        onPress={() => onDelete(item)}
+      >
+        Delete
+      </BasicButton>
     </View>
   );
 }
@@ -63,6 +85,7 @@ export function SavedItemsControl<T>({
   onLoad,
   onSaved,
   onDelete,
+  onDeleted,
   onLoadedItemChange,
 }: Props<T>) {
   const theme = useTheme();
@@ -71,10 +94,10 @@ export function SavedItemsControl<T>({
   const [open, setOpen] = useState(false);
   const [loadedItem, setLoadedItem] = useState<LibraryItem<T> | null>(null);
   const [confirmingNew, setConfirmingNew] = useState(false);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [storageFailed, setStorageFailed] = useState(false);
 
-  const isDirty =
-    loadedItem !== null &&
-    JSON.stringify(data) !== JSON.stringify(loadedItem.data);
+  const isDirty = loadedItem !== null && !isSameData(data, loadedItem.data);
 
   const onLoadedItemChangeRef = useRef(onLoadedItemChange);
   useEffect(() => {
@@ -92,42 +115,84 @@ export function SavedItemsControl<T>({
     setItems(await listItems<T>(type));
   }
 
+  /** Runs a change to storage. Returns false, and says so, if it fails. */
+  async function attempt(change: () => Promise<void>): Promise<boolean> {
+    try {
+      await change();
+      setStorageFailed(false);
+      return true;
+    } catch {
+      setStorageFailed(true);
+      return false;
+    }
+  }
+
+  async function save(name: string) {
+    await attempt(async () => {
+      const saved = await saveItem(type, data, name);
+      await refresh();
+      setNameDraft("");
+      setLoadedItem(saved);
+      onSaved?.(saved);
+    });
+  }
+
   async function handleSave() {
+    const saved = await listItems<T>(type);
     const name =
       nameDraft.trim() ||
       loadedItem?.name ||
       nextAvailableName(
         type,
-        items.map((item) => item.name),
+        saved.map((item) => item.name),
       );
-    const saved = await saveItem(type, data, name);
-    await refresh();
-    setNameDraft("");
-    setLoadedItem(saved);
-    onSaved?.(saved);
+    const existing = saved.find((item) => item.name === name);
+    if (existing && existing.id !== loadedItem?.id) {
+      setConfirmation({
+        message: `"${name}" already exists. Replace it?`,
+        confirmLabel: "Replace",
+        action: () => save(name),
+      });
+      return;
+    }
+    await save(name);
   }
 
-  function toggleOpen() {
-    if (!open) refresh();
-    setOpen((current) => !current);
+  function openDialog() {
+    setConfirmation(null);
+    setStorageFailed(false);
+    refresh();
+    setOpen(true);
   }
 
   function handleLoad(item: LibraryItem<T>) {
-    onLoad(item.data, item);
+    setOpen(false);
+    if (onLoad(item.data, item) === false) return;
     setLoadedItem(item);
     setNameDraft(item.name);
-    setOpen(false);
   }
 
-  function handleDelete(id: string) {
-    if (onDelete) onDelete(id);
-    else deleteItem(type, id);
-    if (loadedItem?.id === id) setLoadedItem(null);
-    refresh();
+  function handleDelete(item: LibraryItem<T>) {
+    setConfirmation({
+      message: `Delete "${item.name}"? This can't be undone.`,
+      confirmLabel: "Delete",
+      action: async () => {
+        await attempt(async () => {
+          await (onDelete ? onDelete(item.id) : deleteItem(type, item.id));
+          if (loadedItem?.id === item.id) {
+            setLoadedItem(null);
+            setNameDraft("");
+          }
+          await refresh();
+          onDeleted?.();
+        });
+      },
+    });
   }
 
   function handleNew() {
     if (loadedItem && isDirty) {
+      setStorageFailed(false);
       setConfirmingNew(true);
       return;
     }
@@ -150,7 +215,7 @@ export function SavedItemsControl<T>({
         >{`New ${camelToDescription(type)}`}</BasicButton>
         <BasicButton
           testID="manage-existing-button"
-          onPress={toggleOpen}
+          onPress={openDialog}
         >{`Manage Existing ${camelToDescription(type)}`}</BasicButton>
       </View>
 
@@ -183,22 +248,48 @@ export function SavedItemsControl<T>({
                 Close
               </BasicButton>
             </View>
-            <View style={sharedStyles.rowWrap}>
-              <TextControl
-                placeholder="Name to save as…"
-                value={nameDraft}
-                onChange={setNameDraft}
-                accessibilityLabel="Name to save as"
-              />
-              <BasicButton onPress={handleSave}>Save</BasicButton>
-            </View>
-            <View style={[sharedStyles.column, sharedStyles.centered]}>
+            {storageFailed && <FormError message={STORAGE_ERROR} />}
+            {confirmation ? (
+              <View accessibilityRole="alert" style={sharedStyles.column}>
+                <Text>{confirmation.message}</Text>
+                <View style={sharedStyles.rowWrap}>
+                  <BasicButton onPress={() => setConfirmation(null)}>
+                    Cancel
+                  </BasicButton>
+                  <BasicButton
+                    onPress={() => {
+                      setConfirmation(null);
+                      confirmation.action();
+                    }}
+                  >
+                    {confirmation.confirmLabel}
+                  </BasicButton>
+                </View>
+              </View>
+            ) : (
+              <View style={sharedStyles.rowWrap}>
+                <TextControl
+                  placeholder="Name to save as…"
+                  value={nameDraft}
+                  onChange={setNameDraft}
+                  accessibilityLabel="Name to save as"
+                />
+                <BasicButton onPress={handleSave}>Save</BasicButton>
+              </View>
+            )}
+            <View
+              style={[
+                sharedStyles.column,
+                sharedStyles.centered,
+                styles.savedItems,
+              ]}
+            >
               <Text style={sharedStyles.heading2}>Saved Items</Text>
               {items.length === 0 ? (
                 <Text>Nothing saved yet.</Text>
               ) : (
                 <FlatList
-                  style={{ width: "100%" }}
+                  style={styles.savedItemList}
                   data={items}
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => (
@@ -231,6 +322,7 @@ export function SavedItemsControl<T>({
           >
             <Text>Save before starting new?</Text>
             <Text>{`"${loadedItem?.name}" has unsaved changes.`}</Text>
+            {storageFailed && <FormError message={STORAGE_ERROR} />}
             <View style={sharedStyles.rowWrap}>
               <BasicButton onPress={() => setConfirmingNew(false)}>
                 Cancel
@@ -245,8 +337,11 @@ export function SavedItemsControl<T>({
               </BasicButton>
               <BasicButton
                 onPress={async () => {
-                  if (loadedItem)
-                    onSaved?.(await saveItem(type, data, loadedItem.name));
+                  const isSaved = await attempt(async () => {
+                    if (loadedItem)
+                      onSaved?.(await saveItem(type, data, loadedItem.name));
+                  });
+                  if (!isSaved) return;
                   setConfirmingNew(false);
                   startNew();
                 }}
@@ -269,9 +364,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
   },
   modalView: {
-    margin: 20,
+    width: "100%",
+    maxWidth: 560,
+    // Keep the dialog on the screen; the list inside shrinks and scrolls.
+    maxHeight: "100%",
     // backgroundColor: "white",
     // borderRadius: 20,
     borderRadius: 4,
@@ -286,6 +385,20 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
+  },
+  savedItems: {
+    flexShrink: 1,
+    minHeight: 0,
+  },
+  savedItemList: {
+    width: "100%",
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  savedItemName: {
+    flexShrink: 1,
+    minHeight: 44,
+    justifyContent: "center",
   },
   savedItemsRow: {
     ...sharedStyles.rowWrap,

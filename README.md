@@ -64,7 +64,7 @@ Native users can swipe horizontally or use Back/Next buttons; web uses buttons. 
 
 ## GitHub Pages
 
-The workflow in `.github/workflows/deploy-pages.yml` runs privacy-page generation, lint, tests, and an Expo web export for pull requests. On pushes to `master`, it publishes the exported `dist` directory to GitHub Pages. The workflow currently sets `PAGES_BASE_PATH=/`.
+The workflow in `.github/workflows/deploy-pages.yml` runs privacy-page generation, lint, tests, and an Expo web export for pull requests. On pushes to `master`, it publishes the exported `dist` directory to GitHub Pages. The workflow currently sets `PAGES_BASE_PATH=/`. It also copies `index.html` to `404.html`, so opening or refreshing a page other than Home still loads the app.
 
 ## Platform ownership
 

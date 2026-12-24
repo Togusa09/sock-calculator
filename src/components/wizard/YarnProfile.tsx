@@ -25,8 +25,8 @@ export function YarnProfile({ profile, profileId, onChange, onSelect }: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const errors = validateYarnProfile(profile);
 
-  function handleDelete(id: string) {
-    deleteYarnProfile(id);
+  async function handleDelete(id: string) {
+    await deleteYarnProfile(id);
     if (id === profileId) onSelect(DEFAULT_YARN_PROFILE, undefined);
   }
 

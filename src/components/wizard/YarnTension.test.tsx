@@ -1,5 +1,5 @@
 import { DEFAULT_YARN_PROFILE } from "@/lib/domain";
-import { saveTension } from "@/lib/library";
+import { findTension, saveTension } from "@/lib/library";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useCallback, useState } from "react";
@@ -81,4 +81,25 @@ test("a finished needle size loads its saved gauge", async () => {
   await fireEvent(needle(), "blur");
   await settle();
   expect(shownGauge()).toEqual(["40", "50", "2"]);
+});
+
+test("saves the current gauge against the yarn and needle size", async () => {
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Save for this yarn and needle" }),
+  );
+  await settle();
+  expect((await findTension("yarn", 3))?.data).toEqual({
+    ...START,
+    yarnProfileId: "yarn",
+  });
+  expect(screen.getByText(/This matches the saved tension/)).toBeTruthy();
+});
+
+test("opening a project does not replace its gauge with the saved one", async () => {
+  await saveTension("yarn", { ...SAVED, needleSizeMm: 3 }, "3 mm");
+  await screen.unmount();
+  await render(<Parent />);
+  await settle();
+  expect(shownGauge()).toEqual(["30", "42", "3"]);
+  expect(screen.getByText(/This differs from the saved tension/)).toBeTruthy();
 });

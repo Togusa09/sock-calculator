@@ -48,8 +48,8 @@ Expo Router entry -> route screen -> shared inputs/components -> CalculatorRecor
 
 ### 5) Known Architectural Risks
 
-- Imported records are cast to `CalculatorRecord` after only a shallow object/version check; deeper validation gaps are detailed in [`CONCERNS.md`](./CONCERNS.md).
-- Persistence and file-import errors do not consistently reach visible UI feedback; see `src/hooks/UseDataPersistence.ts` and `src/components/ImportExportData.tsx`.
+- Imports are strict (`parseImportedRecord`), while records the app saved itself are repaired so unfinished work can be reopened (`readSavedRecord`). Both live in `src/lib/validation.ts`.
+- Loading a saved item must replace the current data, not merge into it: components take a separate `onLoad` for this, and `onChange` is only for field edits.
 - Platform-specific import/export handling lives inside a UI component while a separate helper exists in `src/lib/platform.ts`; the helper has no source call sites in the current tree.
 
 ### 6) Evidence

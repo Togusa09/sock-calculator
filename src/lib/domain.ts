@@ -48,6 +48,14 @@ export type YarnTension = {
 /** A tension saved against a yarn profile library item. */
 export type SavedTension = YarnTension & { yarnProfileId: string };
 
+/** The gauge on its own, without the link to a yarn profile. */
+export function toGauge(
+  tension: YarnTension & { yarnProfileId?: string },
+): YarnTension {
+  const { yarnProfileId: _yarnProfileId, ...gauge } = tension;
+  return gauge;
+}
+
 export type ConstructionOptions = {
   ribbing: Ribbing;
   cuffStyle: CuffStyle;

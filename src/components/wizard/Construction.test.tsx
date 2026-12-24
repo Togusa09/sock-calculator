@@ -17,6 +17,7 @@ const renderConstruction = (
       unit={unit}
       tensionNegativeEase={10}
       onChange={onChange}
+      onLoad={jest.fn()}
     />,
   );
 
@@ -64,6 +65,7 @@ test("cuff style changes update untouched defaults but preserve custom lengths",
       unit="metric"
       tensionNegativeEase={10}
       onChange={onChange}
+      onLoad={jest.fn()}
     />,
   );
   await fireEvent(

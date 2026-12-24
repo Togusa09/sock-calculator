@@ -1,9 +1,10 @@
+import { Page } from "@/components/ui/Page";
 import { NavButton } from "@/components/ui/NavButton";
 import { Text } from "@/components/themed-text";
 import { useThemeStyles, sharedStyles } from "@/theme/styles";
 import type { Href } from "expo-router";
 import { type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 
 type ShellProps = {
   title: string;
@@ -12,14 +13,14 @@ type ShellProps = {
 
 export function ConfigShell({ title, children }: ShellProps) {
   return (
-    <View style={[sharedStyles.container, styles.page]}>
+    <Page>
       <Text style={sharedStyles.title}>{title}</Text>
       <View style={sharedStyles.rowWrap}>
         <NavButton href="/config">All configuration</NavButton>
         <NavButton href="/">Calculator</NavButton>
       </View>
       <View style={sharedStyles.column}>{children}</View>
-    </View>
+    </Page>
   );
 }
 
@@ -53,11 +54,3 @@ export function ConfigNotFound({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  page: {
-    width: "100%",
-    maxWidth: 600,
-    alignSelf: "center",
-  },
-});

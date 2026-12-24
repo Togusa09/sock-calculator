@@ -1,3 +1,4 @@
+import { calculateStitches } from "./calculations";
 import {
   DEFAULT_RECORD,
   withConstructionLengthDefaults,
@@ -155,12 +156,73 @@ describe("record validation", () => {
     expect(() => parseSavedRecord(json)).toThrow();
   });
 
+  const withSection = (
+    section: "measurements" | "tension" | "construction",
+    changes: object,
+  ) =>
+    JSON.stringify({
+      ...DEFAULT_RECORD,
+      [section]: { ...DEFAULT_RECORD[section], ...changes },
+    });
+
+  it.each([
+    ["missing foot length", "measurements", { footLengthCm: undefined }],
+    ["text for a number", "measurements", { footCircumferenceCm: "22" }],
+    ["text for an optional number", "measurements", { toeLengthCm: "5" }],
+    ["missing gauge", "tension", { stitchesPer10Cm: undefined }],
+    ["missing ease", "tension", { negativeEasePercent: undefined }],
+    ["unknown cuff", "construction", { cuffStyle: "lace" }],
+    ["inherited property as a cuff", "construction", { cuffStyle: "toString" }],
+    ["unknown ribbing", "construction", { ribbing: "9x9" }],
+    ["unknown heel", "construction", { heelStyle: "none" }],
+    ["unknown toe", "construction", { toeStyle: "none" }],
+  ] as const)("rejects an import with %s", (_name, section, changes) => {
+    expect(() => parseImportedRecord(withSection(section, changes))).toThrow();
+  });
+
+  it.each([
+    JSON.stringify({ schemaVersion: 1 }),
+    JSON.stringify({ ...DEFAULT_RECORD, construction: null }),
+    JSON.stringify({ ...DEFAULT_RECORD, yarnProfile: { weight: "DK" } }),
+  ])("rejects a damaged import with a readable message: %s", (json) => {
+    expect(() => parseImportedRecord(json)).toThrow(
+      "The selected file is incomplete or damaged.",
+    );
+  });
+
+  it("imports optional measurements an earlier version exported as null", () => {
+    const json = withSection("measurements", { toeLengthCm: null });
+    expect(parseImportedRecord(json).measurements).toEqual({
+      footLengthCm: 25,
+      footCircumferenceCm: 22,
+    });
+  });
+
+  it("restores a record holding values that would crash the calculation", () => {
+    const restored = parseSavedRecord(
+      JSON.stringify({
+        ...DEFAULT_RECORD,
+        measurements: { footLengthCm: "25", footCircumferenceCm: 22 },
+        construction: {
+          ...DEFAULT_RECORD.construction,
+          cuffStyle: "lace",
+          ribbing: "9x9",
+        },
+      }),
+    );
+    expect(restored.construction).toEqual(DEFAULT_RECORD.construction);
+    expect(restored.measurements.footLengthCm).toBe(0);
+    expect(() => calculateStitches(restored)).not.toThrow();
+  });
+
   it("rejects unsupported record versions and malformed JSON", () => {
     const unsupported = JSON.stringify({ ...DEFAULT_RECORD, schemaVersion: 3 });
 
     expect(() => parseImportedRecord(unsupported)).toThrow(
       "This calculator record version is not supported.",
     );
-    expect(() => parseImportedRecord("not json")).toThrow();
+    expect(() => parseImportedRecord("not json")).toThrow(
+      "The selected file is not valid JSON.",
+    );
   });
 });

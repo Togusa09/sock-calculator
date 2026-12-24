@@ -1,5 +1,6 @@
 import { CompactResults } from "@/components/compact/CompactResults";
 import { CompactSelect } from "@/components/compact/CompactSelect";
+import { Page } from "@/components/ui/Page";
 import { useLibraryItems } from "@/hooks/UseLibraryItems";
 import { calculateStitches } from "@/lib/calculations";
 import {
@@ -8,7 +9,7 @@ import {
   describeTension,
   describeYarn,
 } from "@/lib/compactDetails";
-import { withConstructionLengthDefaults } from "@/lib/domain";
+import { toGauge, withConstructionLengthDefaults } from "@/lib/domain";
 import type {
   CalculatorRecord,
   ConstructionOptions,
@@ -20,7 +21,6 @@ import { describeYarnProfile, type LibraryItem } from "@/lib/library";
 import { validateRecord } from "@/lib/validation";
 import { Text } from "@/components/themed-text";
 import { useState } from "react";
-import { View } from "react-native";
 
 function itemsOf<T>(state: { status: string; items?: LibraryItem<T>[] }) {
   return state.items ?? [];
@@ -49,21 +49,20 @@ export default function CompactPage() {
 
   function buildRecord(): CalculatorRecord | null {
     if (!foot || !yarn || !tension || !constructionOptions) return null;
-    const { yarnProfileId, ...yarnTension } = tension.data;
     return {
       schemaVersion: 1,
       displayUnit: "metric",
       measurements: foot.data,
-      yarnProfileId,
+      yarnProfileId: yarn.id,
       yarnProfile: yarn.data,
-      tension: yarnTension,
+      tension: toGauge(tension.data),
       construction: constructionOptions,
     };
   }
   const record = buildRecord();
 
   return (
-    <View>
+    <Page>
       <Text>Sock calculator</Text>
       <CompactSelect
         label="Foot"
@@ -110,6 +109,6 @@ export default function CompactPage() {
           errors={validateRecord(record)}
         />
       )}
-    </View>
+    </Page>
   );
 }

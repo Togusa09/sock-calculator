@@ -32,8 +32,8 @@ export function ConfigCreatePage<T>({
         indexHref={indexHref}
         validate={validate}
         renderFields={renderFields}
-        onSave={(name, data) => {
-          saveItem(type, data, name);
+        onSave={async (name, data) => {
+          await saveItem(type, data, name);
           router.push(indexHref);
         }}
       />

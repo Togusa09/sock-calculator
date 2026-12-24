@@ -80,6 +80,23 @@ export function calculateFit(
   };
 }
 
+/** Problems that don't make the record invalid but leave an unusable section. */
+function findWarnings(
+  record: CalculatorRecord,
+  derived: DerivedMeasurements,
+  toeLengthCm: number,
+): string[] {
+  const { footLengthCm } = record.measurements;
+  if (
+    footLengthCm > 0 &&
+    derived.heelHeight.value + toeLengthCm >= footLengthCm
+  )
+    return [
+      "The heel height and toe length use up the whole foot length, leaving nothing for the foot section. Check those measurements.",
+    ];
+  return [];
+}
+
 /** Stage 3: fit the selected cuff, heel, leg, foot, and toe constructions. */
 export function calculateStitches(record: CalculatorRecord) {
   const footSize = calculateFootSize(record);
@@ -94,5 +111,6 @@ export function calculateStitches(record: CalculatorRecord) {
     easePercent: fit.easePercent,
     derived: footSize.derived,
     sections,
+    warnings: findWarnings(record, footSize.derived, sections.toe.lengthCm),
   };
 }

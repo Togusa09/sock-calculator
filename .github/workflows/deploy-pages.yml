@@ -50,6 +50,11 @@ jobs:
         #        run: npm run build
         run: npx expo export -p web
 
+      # GitHub Pages serves 404.html for any path without a file. The export has
+      # only index.html, so this lets the router open other routes directly.
+      - name: Add single-page app fallback
+        run: cp dist/index.html dist/404.html
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

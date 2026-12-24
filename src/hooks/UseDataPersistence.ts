@@ -18,15 +18,24 @@ export function useDataPersistence(
 ) {
   const [record, setRecord] = useState<CalculatorRecord>(initialValue);
   const [hydrated, setHydrated] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
 
   useEffect(() => {
     const restore = async () => {
-      const saved = await AsyncStorage.getItem(storageKey);
+      let saved: string | null;
+      try {
+        saved = await AsyncStorage.getItem(storageKey);
+      } catch {
+        // Stay unhydrated, so the defaults don't replace a project that is
+        // still there but couldn't be read.
+        setStorageFailed(true);
+        return;
+      }
       if (saved) {
         try {
           setRecord(parseSavedRecord(saved));
         } catch {
-          await AsyncStorage.removeItem(storageKey);
+          // Unreadable: keep the defaults, which replace it on the next write.
         }
       }
       setHydrated(true);
@@ -36,12 +45,16 @@ export function useDataPersistence(
   }, [storageKey]);
 
   useEffect(() => {
-    const hydrate = async () => {
-      if (hydrated) {
+    const persist = async () => {
+      if (!hydrated) return;
+      try {
         await AsyncStorage.setItem(storageKey, JSON.stringify(record));
+        setStorageFailed(false);
+      } catch {
+        setStorageFailed(true);
       }
     };
-    hydrate();
+    persist();
   }, [hydrated, record, storageKey]);
 
   function setRecordFromExternal(
@@ -82,6 +95,8 @@ export function useDataPersistence(
 
   return {
     record,
+    /** True when the last read or write failed, so edits won't outlive the page. */
+    storageFailed,
     setRecord: setRecordFromExternal,
     updateRecord,
     updateMeasurements,
