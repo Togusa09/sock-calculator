@@ -1,7 +1,7 @@
 import { useTheme } from "@/hooks/use-theme";
 import { useFieldControlStyle } from "@/theme/styles";
 import { Picker } from "@react-native-picker/picker";
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 export type SelectOption<T extends string> = { label: string; value: T };
 
@@ -28,11 +28,18 @@ export function SelectControl<T extends string>({
 }: SelectControlProps<T>) {
   const theme = useTheme();
   const fieldControl = useFieldControlStyle(hasError);
-  return (
+  // Android's native picker ignores borders and corner radius, and adds its own
+  // padding, so there a wrapping View draws the field instead.
+  const isAndroid = Platform.OS === "android";
+  const picker = (
     <Picker
       accessibilityLabel={accessibilityLabel}
       testID={testID}
-      style={[fieldControl, styles.select, disabled && styles.disabled]}
+      style={
+        isAndroid
+          ? [styles.androidPicker, { color: theme.textPrimary }]
+          : [fieldControl, styles.select, disabled && styles.disabled]
+      }
       dropdownIconColor={theme.textPrimary}
       enabled={!disabled}
       selectedValue={value}
@@ -47,6 +54,14 @@ export function SelectControl<T extends string>({
       ))}
     </Picker>
   );
+  if (!isAndroid) return picker;
+  return (
+    <View
+      style={[fieldControl, styles.androidField, disabled && styles.disabled]}
+    >
+      {picker}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -55,6 +70,20 @@ const styles = StyleSheet.create({
     web: { fontFamily: "System", paddingHorizontal: 8 },
     default: {},
   }),
+  androidField: {
+    justifyContent: "center",
+    overflow: "hidden",
+    paddingVertical: 0,
+    // The native item already insets its text by 8; this makes up the usual 12.
+    paddingStart: 4,
+    paddingHorizontal: 0,
+  },
+  androidPicker: {
+    backgroundColor: "transparent",
+    // The native item has 16 of vertical padding (about 54 tall). Fixing the
+    // height would clip its text, so trim the excess to match a 44 tall input.
+    marginVertical: -6,
+  },
   disabled: {
     opacity: 0.6,
   },
