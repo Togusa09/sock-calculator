@@ -95,6 +95,32 @@ describe("library storage", () => {
     expect(await listItems("project")).toEqual([]);
   });
 
+  it("saves items when the platform has no crypto.randomUUID", async () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+    Object.defineProperty(globalThis, "crypto", {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      const a = await saveItem("measurements", {}, "A");
+      const b = await saveItem("measurements", {}, "B");
+      expect(a.id).toBeTruthy();
+      expect(b.id).not.toBe(a.id);
+    } finally {
+      if (original) Object.defineProperty(globalThis, "crypto", original);
+      else Reflect.deleteProperty(globalThis, "crypto");
+    }
+  });
+
+  it("rejects when the storage write fails", async () => {
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockRejectedValueOnce(new Error("storage full"));
+    await expect(saveItem("measurements", {}, "A")).rejects.toThrow(
+      "storage full",
+    );
+  });
+
   it("computes the lowest unused number directly", () => {
     expect(nextAvailableName("project", ["Project 01", "Project 03"])).toBe(
       "Project 02",
@@ -116,6 +142,16 @@ describe("yarn profile tensions", () => {
     expect((await findTension(profile.id, 2.5))?.data.stitchesPer10Cm).toBe(32);
     expect(await findTension(profile.id, 3)).toBeUndefined();
     expect(await findTension("other", 2.5)).toBeUndefined();
+  });
+
+  it("keeps another yarn's tension when the suggested names match", async () => {
+    await saveTension("yarn-a", DEFAULT_RECORD.tension, "Acme DK @ 2.5 mm");
+    await saveTension("yarn-b", DEFAULT_RECORD.tension, "Acme DK @ 2.5 mm");
+
+    expect(await findTension("yarn-a", 2.5)).toBeDefined();
+    expect((await findTension("yarn-b", 2.5))?.name).toBe(
+      "Acme DK @ 2.5 mm (2)",
+    );
   });
 
   it("removes a profile's tensions when the profile is deleted", async () => {

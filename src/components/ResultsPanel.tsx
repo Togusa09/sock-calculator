@@ -90,6 +90,11 @@ export function ResultsPanel({ result, unit, validation }: Props) {
       {validation.length > 0 && (
         <Text style={themedStyles.error}>{validation[0]}</Text>
       )}
+      {result.warnings.map((warning) => (
+        <Text key={warning} style={themedStyles.error}>
+          {warning}
+        </Text>
+      ))}
 
       <View>
         <LabeledField label="Target foot circumference">

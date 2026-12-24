@@ -45,6 +45,34 @@ describe("gussetted heel flap", () => {
   });
 });
 
+describe("warnings", () => {
+  const withLengths = (heelHeightCm: number, toeLengthCm: number) =>
+    calculateStitches({
+      ...DEFAULT_RECORD,
+      measurements: {
+        ...DEFAULT_RECORD.measurements,
+        heelHeightCm,
+        toeLengthCm,
+      },
+    });
+
+  it("warns when the heel and toe leave no foot section", () => {
+    const result = withLengths(15, 12);
+    expect(result.sections.foot.lengthCm).toBe(0);
+    expect(result.warnings).toHaveLength(1);
+  });
+
+  it("does not warn when the foot section has a length", () => {
+    expect(withLengths(7, 5).warnings).toEqual([]);
+  });
+});
+
+it("describes the heel without a trailing comma", () => {
+  expect(
+    calculateStitches(recordWithHeelDiagonal(31.75)).sections.heel.detail,
+  ).toMatch(/sts at gusset$/);
+});
+
 describe("foot-size stage", () => {
   it("uses calculated optional measurements when they are omitted", () => {
     const result = calculateFootSize(DEFAULT_RECORD);

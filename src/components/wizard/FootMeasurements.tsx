@@ -7,106 +7,27 @@ import {
   type DisplayUnit,
   type Measurements,
 } from "@/lib/domain";
-import { fromCentimetres, toCentimetres } from "@/lib/units";
-import { Text } from "@/components/themed-text";
-import {
-  useFieldControlStyle,
-  useThemeStyles,
-} from "@/theme/styles";
 import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { View } from "react-native";
 import { Panel } from "../Panel/Panel";
 import { PanelHeading } from "../Panel/PanelHeading";
-import LabeledUnitField from "../ui/LabeledUnitField";
+import { BasicButton } from "../ui/BasicButton";
+import { MeasurementField } from "../ui/MeasurementField";
 
-type MeasurementInputProps = {
-  label: string;
-  unit: DisplayUnit;
-  value: number | undefined;
-  required?: boolean;
-  defaultValue?: number;
-  onChange: (value: number | undefined) => void;
-};
-
-function MeasurementInputReset({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
-  const themedStyles = useThemeStyles();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Reset ${label.toLowerCase()} to default`}
-      onPress={onPress}
-      style={themedStyles.control}
-    >
-      <Text>Reset</Text>
-    </Pressable>
-  );
-}
-
-export function MeasurementInput({
-  label,
-  unit,
-  value,
-  required,
-  defaultValue,
-  onChange,
-}: MeasurementInputProps) {
-  const fieldControl = useFieldControlStyle();
-  return (
-    <>
-      <LabeledUnitField label={label} unit={unit} required={required} responsive>
-        <TextInput
-          style={[fieldControl, styles.measurementControl]}
-          accessibilityLabel={label}
-          aria-required={required}
-          value={
-            value === undefined
-              ? ""
-              : String(Number(fromCentimetres(value, unit).toFixed(2)))
-          }
-          onChangeText={(text) =>
-            onChange(
-              text === "" ? undefined : toCentimetres(Number(text), unit),
-            )
-          }
-        />
-      </LabeledUnitField>
-      {defaultValue !== undefined && value !== defaultValue && (
-        <MeasurementInputReset
-          label={label}
-          onPress={() => onChange(defaultValue)}
-        />
-      )}
-    </>
-  );
-}
-
-const styles = StyleSheet.create({
-  measurementControl: {
-    minWidth: 0,
-    maxWidth: "100%",
-    flexBasis: 220,
-    flexGrow: 1,
-  },
-});
 type Props = {
   measurements: Measurements;
   unit: DisplayUnit;
   onChange: (update: Partial<Measurements>) => void;
+  /** Replaces every measurement, so none of the previous foot's are kept. */
+  onLoad: (measurements: Measurements) => void;
 };
 
-export function FootMeasurements({ measurements, unit, onChange }: Props) {
+export function FootMeasurements({
+  measurements,
+  unit,
+  onChange,
+  onLoad,
+}: Props) {
   const [loadedItem, setLoadedItem] = useState<LoadedItemInfo | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -122,19 +43,19 @@ export function FootMeasurements({ measurements, unit, onChange }: Props) {
           type="measurements"
           data={measurements}
           defaultData={DEFAULT_RECORD.measurements}
-          onLoad={onChange}
+          onLoad={onLoad}
           onLoadedItemChange={setLoadedItem}
         />
       </PanelHeading>
 
-      <MeasurementInput
+      <MeasurementField
         label="Foot length"
         unit={unit}
         value={measurements.footLengthCm}
         required
         onChange={(cm) => onChange({ footLengthCm: cm ?? 0 })}
       />
-      <MeasurementInput
+      <MeasurementField
         label="Ball circumference"
         unit={unit}
         value={measurements.footCircumferenceCm}
@@ -142,54 +63,53 @@ export function FootMeasurements({ measurements, unit, onChange }: Props) {
         onChange={(cm) => onChange({ footCircumferenceCm: cm ?? 0 })}
       />
 
-      <TouchableOpacity
-        accessibilityRole="button"
+      <BasicButton
+        expanded={isExpanded}
+        textAlignment="left"
         onPress={() => setIsExpanded(!isExpanded)}
       >
-        <Text>
-          {isExpanded ? "▼ More measurements" : "▶ More measurements"}
-        </Text>
-      </TouchableOpacity>
+        {isExpanded ? "▼ More measurements" : "▶ More measurements"}
+      </BasicButton>
 
       {isExpanded && (
         <View>
-          <MeasurementInput
+          <MeasurementField
             label="Heel diagonal"
             unit={unit}
             value={measurements.heelDiagonalCm}
             onChange={(cm) => onChange({ heelDiagonalCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="Ankle circumference"
             unit={unit}
             value={measurements.ankleCircumferenceCm}
             onChange={(cm) => onChange({ ankleCircumferenceCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="Heel height"
             unit={unit}
             value={measurements.heelHeightCm}
             onChange={(cm) => onChange({ heelHeightCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="Instep circumference"
             unit={unit}
             value={measurements.instepCircumferenceCm}
             onChange={(cm) => onChange({ instepCircumferenceCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="Toe length"
             unit={unit}
             value={measurements.toeLengthCm}
             onChange={(cm) => onChange({ toeLengthCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="Low calf circumference"
             unit={unit}
             value={measurements.lowCalfCircumferenceCm}
             onChange={(cm) => onChange({ lowCalfCircumferenceCm: cm })}
           />
-          <MeasurementInput
+          <MeasurementField
             label="High calf circumference"
             unit={unit}
             value={measurements.highCalfCircumferenceCm}

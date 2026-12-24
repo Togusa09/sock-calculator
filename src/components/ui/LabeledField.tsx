@@ -4,6 +4,13 @@ import { sharedStyles } from "@/theme/styles";
 import { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
+/** Props shared by every labelled form field. */
+export type FieldProps = {
+  label: string;
+  required?: boolean;
+  error?: string;
+};
+
 export interface LabeledFieldProps {
   label?: string;
   required?: boolean;

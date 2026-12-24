@@ -3,6 +3,15 @@ import { StyleSheet } from "react-native";
 
 const gap = 8;
 
+// Shared by inputs, selects and buttons so they line up when placed in a row.
+const controlBase = {
+  minHeight: 44,
+  paddingVertical: 8,
+  paddingHorizontal: 12,
+  borderWidth: 1,
+  borderRadius: 8,
+} as const;
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
@@ -55,9 +64,8 @@ const styles = StyleSheet.create({
     gap,
   },
   control: {
-    padding: 8,
-    borderWidth: 1,
-    borderRadius: 4,
+    ...controlBase,
+    justifyContent: "center",
   },
   label: {
     fontSize: 14,
@@ -118,10 +126,8 @@ export function useFieldControlStyle(hasError?: boolean) {
   const theme = useTheme();
   return [
     {
-      borderWidth: 1,
+      ...controlBase,
       borderColor: hasError ? theme.error : theme.border,
-      padding: 12,
-      borderRadius: 8,
       fontSize: 16,
       backgroundColor: hasError ? theme.errorBackground : theme.inputBackground,
       color: theme.textPrimary,

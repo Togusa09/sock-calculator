@@ -1,8 +1,7 @@
 import { CompactDetails } from "@/components/compact/CompactDetails";
 import type { DetailRow } from "@/lib/compactDetails";
-import { Text } from "@/components/themed-text";
-import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
-import { Pressable, TextInput, View } from "react-native";
+import { SelectField } from "@/components/ui/SelectField";
+import { View } from "react-native";
 
 type Option = { id: string; label: string };
 
@@ -21,28 +20,20 @@ export function CompactSelect({
   onChange,
   details,
 }: Props) {
-  const fieldControl = useFieldControlStyle();
-  // Use TextInput as a placeholder for select - RN has limited native select support
-  const selectedLabel =
-    options.find((o) => o.id === value)?.label ||
-    (options.length === 0 ? "None saved" : "Select…");
+  const isEmpty = options.length === 0;
 
   return (
     <View>
-      <Pressable
-        style={sharedStyles.row}
-        onPress={() => {
-          /* toggle dropdown in full app */
-        }}
-      >
-        <Text>{label}</Text>
-        <TextInput
-          style={fieldControl}
-          value={selectedLabel}
-          editable={options.length > 0}
-          placeholder="Select..."
-        />
-      </Pressable>
+      <SelectField
+        label={label}
+        disabled={isEmpty}
+        value={value}
+        onChange={onChange}
+        options={[
+          { label: isEmpty ? "None saved" : "Select…", value: "" },
+          ...options.map((o) => ({ label: o.label, value: o.id })),
+        ]}
+      />
       {details && <CompactDetails rows={details} />}
     </View>
   );

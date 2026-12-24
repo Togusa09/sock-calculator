@@ -1,17 +1,15 @@
 import { ConfigNotFound, ConfigShell } from "@/components/config/ConfigShell";
 import { Text } from "@/components/themed-text";
-import LabeledField from "@/components/ui/LabeledField";
+import { BasicButton } from "@/components/ui/BasicButton";
+import { FormError } from "@/components/ui/FormError";
 import { NavButton } from "@/components/ui/NavButton";
+import { TextField } from "@/components/ui/TextField";
 import { useLibraryItem } from "@/hooks/UseLibraryItems";
 import { isNameTaken, updateItem, type LibraryItemType } from "@/lib/library";
-import {
-  useFieldControlStyle,
-  useThemeStyles,
-  sharedStyles,
-} from "@/theme/styles";
+import { sharedStyles } from "@/theme/styles";
 import type { Href } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { View } from "react-native";
 
 type Props<T> = {
   type: LibraryItemType;
@@ -51,7 +49,10 @@ export function ConfigEditPage<T>({
           initialData={state.item.data}
           exceptId={state.item.id}
           indexHref={indexHref}
-          onSave={(name, data) => updateItem(type, state.item.id, name, data)}
+          onSave={async (name, data) => {
+            const updated = await updateItem(type, state.item.id, name, data);
+            if (!updated) throw new Error("The item no longer exists.");
+          }}
           validate={validate}
           renderFields={renderFields}
         />
@@ -67,7 +68,8 @@ type EditorProps<T> = Pick<
   initialName: string;
   initialData: T;
   exceptId?: string;
-  onSave: (name: string, data: T) => void;
+  /** The form reports an error when this rejects. */
+  onSave: (name: string, data: T) => void | Promise<void>;
 };
 
 export function ConfigEditor<T>({
@@ -80,11 +82,10 @@ export function ConfigEditor<T>({
   renderFields,
   onSave,
 }: EditorProps<T>) {
-  const fieldControl = useFieldControlStyle();
-  const themedStyles = useThemeStyles();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<T>(initialData);
   const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [nameTaken, setNameTaken] = useState(false);
 
@@ -104,11 +105,17 @@ export function ConfigEditor<T>({
     checkNameTaken();
   }, [type, name, exceptId]);
 
-  function handleSave() {
+  async function handleSave() {
     setShowErrors(true);
     if (errors.length > 0) return;
-    onSave(name.trim(), data);
-    setSaved(true);
+    try {
+      await onSave(name.trim(), data);
+      setSaveFailed(false);
+      setSaved(true);
+    } catch {
+      setSaveFailed(true);
+      setSaved(false);
+    }
   }
 
   function changeName(value: string) {
@@ -123,29 +130,15 @@ export function ConfigEditor<T>({
 
   return (
     <View style={sharedStyles.column}>
-      <LabeledField label="Name" required responsive>
-        <TextInput
-          style={fieldControl}
-          accessibilityLabel="Name"
-          value={name}
-          onChangeText={changeName}
-        />
-      </LabeledField>
+      <TextField label="Name" required value={name} onChange={changeName} />
       {renderFields(data, changeData)}
-      {showErrors && errors.length > 0 && (
-        <View accessibilityRole="alert">
-          <Text style={themedStyles.error}>{errors[0]}</Text>
-        </View>
+      {showErrors && <FormError message={errors[0]} />}
+      {saveFailed && (
+        <FormError message="Couldn't save. The item may have been deleted, or this device's storage may be full." />
       )}
       {saved && <Text accessibilityRole="status">Saved.</Text>}
       <View style={sharedStyles.rowWrap}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={handleSave}
-          style={themedStyles.control}
-        >
-          <Text>Save</Text>
-        </Pressable>
+        <BasicButton onPress={handleSave}>Save</BasicButton>
         <NavButton href={indexHref}>Back to list</NavButton>
       </View>
     </View>

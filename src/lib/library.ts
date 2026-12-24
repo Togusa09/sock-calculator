@@ -2,11 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { SavedTension, YarnProfile, YarnTension } from "./domain";
 
 export type LibraryItemType =
-  | "measurements"
-  | "tension"
-  | "construction"
-  | "project"
-  | "yarnProfile";
+  "measurements" | "tension" | "construction" | "project" | "yarnProfile";
 
 export type LibraryItem<T> = {
   id: string;
@@ -65,8 +61,23 @@ export async function readItem<T>(
   return item;
 }
 
-function persist<T>(type: LibraryItemType, items: LibraryItem<T>[]): void {
-  AsyncStorage.setItem(storageKey(type), JSON.stringify(items));
+/** Rejects when the device refuses the write, for example when storage is full. */
+async function persist<T>(
+  type: LibraryItemType,
+  items: LibraryItem<T>[],
+): Promise<void> {
+  await AsyncStorage.setItem(storageKey(type), JSON.stringify(items));
+}
+
+/**
+ * `crypto.randomUUID` doesn't exist on native, or on web pages served over
+ * plain HTTP. These ids only need to be unique among items on this device.
+ */
+function createId(): string {
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  );
 }
 
 /** Finds the lowest two-digit number not already used by an existing "<prefix> NN" name. */
@@ -102,7 +113,7 @@ export async function saveItem<T>(
     );
   const existing = items.find((item) => item.name === resolvedName);
   const saved: LibraryItem<T> = {
-    id: existing?.id ?? window.crypto.randomUUID(),
+    id: existing?.id ?? createId(),
     name: resolvedName,
     schemaVersion: 1,
     updatedAt: new Date().toISOString(),
@@ -111,7 +122,7 @@ export async function saveItem<T>(
   const nextItems = existing
     ? items.map((item) => (item.id === existing.id ? saved : item))
     : [...items, saved];
-  persist(type, nextItems);
+  await persist(type, nextItems);
   return saved;
 }
 
@@ -143,7 +154,7 @@ export async function updateItem<T>(
     updatedAt: new Date().toISOString(),
     data,
   };
-  persist(
+  await persist(
     type,
     items.map((item) => (item.id === id ? updated : item)),
   );
@@ -155,7 +166,7 @@ export async function deleteItem(
   id: string,
 ): Promise<void> {
   const items = await listItems(type);
-  persist(
+  await persist(
     type,
     items.filter((item) => item.id !== id),
   );
@@ -183,14 +194,28 @@ export async function saveTension(
 ): Promise<LibraryItem<SavedTension>> {
   const data: SavedTension = { ...tension, yarnProfileId };
   const existing = await findTension(yarnProfileId, tension.needleSizeMm);
-  return saveItem<SavedTension>("tension", data, existing?.name ?? name);
+  if (existing) {
+    const updated = await updateItem(
+      "tension",
+      existing.id,
+      existing.name,
+      data,
+    );
+    if (updated) return updated;
+  }
+  // Another yarn's tension may already use this name, and saving by name would
+  // replace it.
+  let freeName = name;
+  for (let copy = 2; await isNameTaken("tension", freeName); copy += 1)
+    freeName = `${name} (${copy})`;
+  return saveItem<SavedTension>("tension", data, freeName);
 }
 
 /** Deletes a yarn profile along with every tension that references it. */
 export async function deleteYarnProfile(id: string): Promise<void> {
   await deleteItem("yarnProfile", id);
   const tensions = await listItems<SavedTension>("tension");
-  persist(
+  await persist(
     "tension",
     tensions.filter((item) => item.data.yarnProfileId !== id),
   );

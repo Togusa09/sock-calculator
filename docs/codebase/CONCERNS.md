@@ -6,10 +6,7 @@
 
 | Severity | Concern | Evidence | Impact | Suggested action |
 |---|---|---|---|---|
-| Medium | Imported JSON is checked for an object and `schemaVersion`, then cast to `CalculatorRecord`; nested fields are not structurally validated before access. | [`src/lib/validation.ts`](../../src/lib/validation.ts), [`src/lib/validation.test.ts`](../../src/lib/validation.test.ts) | Malformed but parseable input can throw during validation instead of producing a controlled validation result. | Validate unknown object shape and add malformed nested-object tests. |
-| Medium | The home route logs the full imported record, contrary to the security instruction not to log measurement data. | [`src/app/index.tsx`](../../src/app/index.tsx), [security instructions](../../.github/instructions/security.instructions.md) | User measurements and yarn details can appear in captured development/runtime logs. | Remove payload logging; log only non-sensitive status if needed. |
 | Medium | Some contributor instructions still describe Next.js/Vitest and scripts absent from the current Expo/Jest manifest. | [Copilot instructions](../../.github/copilot-instructions.md), [testing instructions](../../.github/instructions/testing.instructions.md), [`package.json`](../../package.json) | Contributors may follow invalid commands or make changes against the wrong app architecture. | Align the remaining repository instructions with the confirmed Expo web scope. |
-| Low | The saved-library `persist` helper does not await `AsyncStorage.setItem`. | [`src/lib/library.ts`](../../src/lib/library.ts) | Callers can receive success before the write settles, and a rejected write is not reported through the save flow. | Await persistence and define a visible error path. |
 | Low | CI exports web and runs lint/tests but does not explicitly type-check or report coverage. | [Pages workflow](../../.github/workflows/deploy-pages.yml), [`package.json`](../../package.json) | Type errors outside lint coverage and test gaps may not be caught by the configured pipeline. | Add a dedicated type-check/coverage step if required by project policy. |
 
 ### 2) Technical Debt
@@ -17,15 +14,12 @@
 | Debt item | Why it exists | Where | Risk if ignored | Suggested fix |
 |---|---|---|---|---|
 | Stale contributor instructions | Several `.github` instruction files retain Next.js/Vitest descriptions from an earlier stack; current manifest and source use Expo Router/Jest. The README now documents the Expo web and GitHub Pages target. | [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md), [testing instructions](../../.github/instructions/testing.instructions.md), [`README.md`](../../README.md) | New contributors may follow mismatched implementation rules. | Update the remaining outdated instruction files. |
-| Shallow import/persisted-data validation | `parseImportedRecord` checks object/version and then relies on typed field access; `validateRecord` assumes nested objects are present. | [`src/lib/validation.ts`](../../src/lib/validation.ts) | Invalid stored or imported data may fail through incidental runtime errors. | Add runtime shape guards for every persisted/imported boundary. |
 | Parallel import/export paths | The UI implements Expo-specific file handling while `src/lib/platform.ts` defines a separate helper with no current call site. | [`src/components/ImportExportData.tsx`](../../src/components/ImportExportData.tsx), [`src/lib/platform.ts`](../../src/lib/platform.ts) | Behavior and error handling can drift between paths. | Confirm whether the helper is intended to be used or removed. |
 
 ### 3) Security Concerns
 
 | Risk | OWASP category | Evidence | Current mitigation | Gap |
 |---|---|---|---|---|
-| Imported record data is logged to the console. | N/A | [`src/app/index.tsx`](../../src/app/index.tsx), [security instructions](../../.github/instructions/security.instructions.md) | No external logging service is declared. | The record log includes user data and conflicts with repository policy; remove or redact it. |
-| Imported JSON is not fully shape-validated before typed use. | N/A | [`src/lib/validation.ts`](../../src/lib/validation.ts), [`src/components/ImportExportData.tsx`](../../src/components/ImportExportData.tsx) | JSON parsing and some domain checks are performed. | Validate nested shapes before fields are read or cast. |
 | Local records are stored through AsyncStorage. | N/A | [`src/hooks/UseDataPersistence.ts`](../../src/hooks/UseDataPersistence.ts), [`src/lib/library.ts`](../../src/lib/library.ts) | Data remains in app-local storage; no backend sync is declared. | `[TODO]` Confirm whether the intended product requires encryption or additional retention controls. |
 | Environment files exist but were not inspected. | N/A | Root `.env.development` and `.env.production`; [`src/context/FeatureToggleContext.tsx`](../../src/context/FeatureToggleContext.tsx) | No credential service is declared by the manifest. | Their variable names, values, and secret handling remain unverified; do not infer that they are safe or secret-free. |
 

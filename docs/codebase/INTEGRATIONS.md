@@ -32,17 +32,16 @@ The Android/iOS build pipeline belongs to a separate repository that consumes th
 ### 4) Reliability and Failure Behavior
 
 - No retry/backoff, request timeout, or circuit-breaker policy is configured for application integrations.
-- Active-record restore removes the stored key after parse/validation failure; library parsing returns an empty list for malformed JSON.
-- `src/lib/library.ts` does not await the AsyncStorage write promise in its internal `persist` helper.
-- File import/export catches and logs errors; the user-facing `onError` callback is not invoked by `ImportExportData`.
+- An unreadable active record is replaced by the defaults; a failed storage read leaves the stored record untouched. Library parsing returns an empty list for malformed JSON.
+- `src/lib/library.ts` awaits AsyncStorage writes and rejects when they fail; the calling screens show an error.
+- File import/export reports failures through `onError`, which the home route displays.
 - The Pages workflow fails on lint, test, privacy-page generation, or web-export step errors.
 
 ### 5) Observability for Integrations
 
-- Application code uses `console.log`/`console.error` around import/export and logs the full imported record in the home route.
+- Import/export errors are shown to the user and not logged, because they can quote measurement data.
 - No application metrics, tracing, or external monitoring dependency was found.
-- The record logging conflicts with the repository's security instruction not to log measurement data.
-- AsyncStorage failures and malformed saved data have no dedicated telemetry or consistent user-facing error path.
+- AsyncStorage failures have no telemetry; they are only shown in the UI.
 
 ### 6) Evidence
 

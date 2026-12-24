@@ -30,7 +30,7 @@ File naming is not fully uniform: hook files include both `UseDataPersistence.ts
 
 ### 4) Error and Logging Conventions
 
-- Domain validation returns arrays of user-facing strings; `parseImportedRecord` throws on JSON parse or validation errors.
+- Domain validation returns arrays of user-facing strings; `parseImportedRecord` throws on JSON parse or validation errors. `parseSavedRecord` restores the working record and keeps invalid values, so unfinished projects survive a reload.
 - The persistence hook removes an unreadable active record after restore without reporting the failure in the UI.
 - `listItems` returns an empty list for invalid JSON or a non-array stored value; AsyncStorage operation failures are not consistently surfaced.
 - `ImportExportData` catches errors and logs them; the `onError` prop is declared but not called. The home route also logs the full imported data object.
@@ -44,7 +44,22 @@ File naming is not fully uniform: hook files include both `UseDataPersistence.ts
 - The AsyncStorage mock forwards to the package's Jest mock; storage is cleared in relevant suites.
 - Current test tooling is Jest/`jest-expo`, despite stale repository instructions that still specify Vitest; see [`TESTING.md`](./TESTING.md).
 
-### 6) Evidence
+### 6) Form Controls
+
+Do not style `TextInput`, `Picker`, `Switch` or form buttons directly in a feature component. Use `src/components/ui/`:
+
+| Need | Component |
+|---|---|
+| Labelled row | `TextField`, `NumberField`, `SelectField`, `SwitchField` |
+| Length stored in centimetres | `MeasurementField` (converts for display, optional reset to default) |
+| Input without a visible label, e.g. in a table row | `TextControl`, `NumberControl`, `SelectControl` (accessible name required) |
+| Action or link | `BasicButton`, `NavButton` |
+| Form-level validation message | `FormError` |
+
+- Border, radius, height and padding come from `controlBase` in [`src/theme/styles.ts`](../../src/theme/styles.ts).
+- Choices for domain enums live in [`src/constants/selectOptions.ts`](../../src/constants/selectOptions.ts).
+
+### 7) Evidence
 
 - [`package.json`](../../package.json)
 - [`tsconfig.json`](../../tsconfig.json)

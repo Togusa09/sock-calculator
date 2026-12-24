@@ -1,4 +1,5 @@
-import { useThemeStyles, sharedStyles } from "@/theme/styles";
+import { BasicButton } from "@/components/ui/BasicButton";
+import { sharedStyles } from "@/theme/styles";
 import {
   Children,
   isValidElement,
@@ -110,7 +111,6 @@ function createSwipeResponder(onSwipe: (direction: number) => void) {
 }
 
 export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
-  const themedStyles = useThemeStyles();
   const theme = useTheme();
   const steps = useMemo(() => getSteps(children), [children]);
   const [initialIds] = useState(() => steps.map((step) => step.id));
@@ -238,34 +238,18 @@ export function Wizard({ children, canAdvance, onFinish }: WizardProps) {
 
       <View style={styles.navigation}>
         {activeIndex > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate(activeIndex - 1)}
-            style={themedStyles.control}
-          >
-            <Text>Back</Text>
-          </Pressable>
+          <BasicButton onPress={() => navigate(activeIndex - 1)}>
+            Back
+          </BasicButton>
         ) : (
           <View />
         )}
         {activeIndex < steps.length - 1 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigate(activeIndex + 1)}
-            style={themedStyles.control}
-          >
-            <Text>Next</Text>
-          </Pressable>
+          <BasicButton onPress={() => navigate(activeIndex + 1)}>
+            Next
+          </BasicButton>
         ) : (
-          onFinish && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={finish}
-              style={themedStyles.control}
-            >
-              <Text>Finish</Text>
-            </Pressable>
-          )
+          onFinish && <BasicButton onPress={finish}>Finish</BasicButton>
         )}
       </View>
     </View>
@@ -281,10 +265,8 @@ const styles = StyleSheet.create({
     width: undefined,
   },
   progressStep: {
+    ...sharedStyles.control,
     flexShrink: 0,
-    padding: 8,
-    borderWidth: 1,
-    borderRadius: 4,
   },
   content: {
     // A background or border can frame the active step.

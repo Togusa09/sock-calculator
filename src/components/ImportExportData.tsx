@@ -1,5 +1,4 @@
-import { useDataPersistence } from "@/hooks/UseDataPersistence";
-import { CalculatorRecord } from "@/lib/domain";
+import type { CalculatorRecord } from "@/lib/domain";
 import { parseImportedRecord } from "@/lib/validation";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
@@ -7,103 +6,97 @@ import { isAvailableAsync, shareAsync } from "expo-sharing";
 import { Platform } from "react-native";
 import { BasicButton } from "./ui/BasicButton";
 
+const EXPORT_FILENAME = "exported_data.json";
+
 type Props = {
-  //   onMessageUpdate: (mesage: string) => void;
-  onExported: () => void;
+  record: CalculatorRecord;
   onImported: (data: CalculatorRecord) => void;
-  onError: () => void;
+  /** Receives a message to show the user. */
+  onError: (message: string) => void;
 };
 
-export function ImportExportData({ onImported }: Props) {
-  const { record } = useDataPersistence();
+async function readAsset(
+  asset: DocumentPicker.DocumentPickerAsset,
+): Promise<string> {
+  if (Platform.OS !== "web") return new File(asset.uri).text();
+  // On web, asset.file is the standard Web File object.
+  if (!asset.file) throw new Error("Web file object not found.");
+  return asset.file.text();
+}
 
-  async function ImportData() {
+/** Returns the file's text, or null when the user cancels. */
+async function pickFile(): Promise<string | null> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: ["application/json", "text/json"],
+    copyToCacheDirectory: true,
+  });
+  return result.canceled ? null : readAsset(result.assets[0]);
+}
+
+function downloadOnWeb(json: string) {
+  const url = URL.createObjectURL(
+    new Blob([json], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = EXPORT_FILENAME;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+async function shareOnNative(json: string) {
+  const file = new File(Paths.cache, EXPORT_FILENAME);
+  await file.write(json);
+  await shareAsync(file.uri, {
+    mimeType: "application/json",
+    dialogTitle: "Export JSON File",
+    UTI: "public.json",
+  });
+}
+
+// Errors are shown, not logged: they can quote the user's measurements.
+export function ImportExportData({ record, onImported, onError }: Props) {
+  async function importData() {
+    let text: string | null;
     try {
-      console.log("Importing file");
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/json", "text/json"],
-        copyToCacheDirectory: true,
-      });
-
-      if (result.canceled) {
-        console.log("Cancelled");
-        return;
-      }
-
-      const successResult =
-        result as DocumentPicker.DocumentPickerSuccessResult;
-      if (successResult.assets.length !== 1) {
-        console.log("Incorrect number of files selected");
-        return;
-      }
-
-      const asset = result.assets[0];
-      let fileString = "";
-
-      if (Platform.OS === "web") {
-        // On web, result.assets[0].file contains the standard Web File object
-        if (asset.file) {
-          fileString = await asset.file.text();
-        } else {
-          throw new Error("Web file object not found.");
-        }
-      } else {
-        // On iOS / Android, pass the picked file URI into the new File class
-        const file = new File(asset.uri);
-        fileString = await file.text(); // Reads text content asynchronously
-      }
-
-      //const parsedData = JSON.parse(fileString);
-      const data = parseImportedRecord(fileString);
-      onImported(data);
-    } catch (error) {
-      console.error(error);
+      text = await pickFile();
+    } catch {
+      onError("Import failed. The file couldn't be opened.");
+      return;
     }
+    if (text === null) return;
+
+    let imported: CalculatorRecord;
+    try {
+      imported = parseImportedRecord(text);
+    } catch (error) {
+      onError(`Import failed. ${(error as Error).message}`);
+      return;
+    }
+    onImported(imported);
   }
 
-  async function ExportData() {
-    let filename = "exported_data.json";
+  async function exportData() {
     try {
-      const jsonString = JSON.stringify(record);
-
+      const json = JSON.stringify(record);
       if (Platform.OS === "web") {
-        const blob = new Blob([jsonString], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        downloadOnWeb(json);
+      } else if (await isAvailableAsync()) {
+        await shareOnNative(json);
       } else {
-        // Native Export (iOS/Android) using modern File API & Expo Sharing
-        const file = new File(Paths.cache, filename);
-        await file.write(jsonString);
-
-        const isAvailable = await isAvailableAsync();
-        if (isAvailable) {
-          await shareAsync(file.uri, {
-            mimeType: "application/json",
-            dialogTitle: "Export JSON File",
-            UTI: "public.json",
-          });
-        } else {
-          //      Alert.alert('Sharing Unavailable', `Saved to ${file.uri}`);
-        }
+        onError("Export failed. This device can't share files.");
       }
-    } catch (error) {
-      console.error("Error exporting JSON file:", error);
-      //Alert.alert('Error', 'Failed to export JSON file.');
+    } catch {
+      onError("Export failed. The file couldn't be created.");
     }
   }
 
   return (
     <>
-      <BasicButton onPress={ExportData}>Export JSON</BasicButton>
-      <BasicButton onPress={ImportData}>Import JSON</BasicButton>
+      <BasicButton onPress={exportData}>Export JSON</BasicButton>
+      <BasicButton onPress={importData}>Import JSON</BasicButton>
     </>
   );
 }

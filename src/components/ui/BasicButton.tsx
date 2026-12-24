@@ -9,6 +9,10 @@ type Props = {
   onPress: () => void;
   width?: number;
   testID?: string;
+  /** Overrides the visible text as the accessible name. */
+  accessibilityLabel?: string;
+  /** Set on buttons that show or hide other content. */
+  expanded?: boolean;
   textAlignment?: TextAlignValues;
 };
 
@@ -17,12 +21,16 @@ export function BasicButton({
   onPress,
   width,
   testID,
+  accessibilityLabel,
+  expanded,
   textAlignment = "center",
 }: Props) {
   const themedStyles = useThemeStyles();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      aria-expanded={expanded}
       testID={testID}
       onPress={() => onPress()}
       style={[themedStyles.control, width !== undefined && { width }]}

@@ -1,48 +1,41 @@
 import { FeatureToggle } from "@/components/FeatureToggle";
 import { ImportExportData } from "@/components/ImportExportData";
-import { sharedStyles, useFieldControlStyle } from "@/theme/styles";
-import { Picker } from "@react-native-picker/picker";
-
+import { sharedStyles } from "@/theme/styles";
 import { ResultsPanel } from "@/components/ResultsPanel";
 import {
   SavedItemsControl,
   type LoadedItemInfo,
 } from "@/components/SavedItemsControl";
 import { Text } from "@/components/themed-text";
-import LabeledField from "@/components/ui/LabeledField";
+import { FormError } from "@/components/ui/FormError";
 import { NavButton } from "@/components/ui/NavButton";
+import { Page } from "@/components/ui/Page";
+import { SelectField } from "@/components/ui/SelectField";
 import { Wizard, WizardStep } from "@/components/Wizard";
 import { Construction } from "@/components/wizard/Construction";
 import { FootMeasurements } from "@/components/wizard/FootMeasurements";
 import { YarnProfile } from "@/components/wizard/YarnProfile";
 import { YarnTension } from "@/components/wizard/YarnTension";
-import { useTheme } from "@/hooks/use-theme";
+import { STORAGE_ERROR } from "@/constants/messages";
+import { DISPLAY_UNIT_OPTIONS } from "@/constants/selectOptions";
 import { calculateStitches } from "@/lib/calculations";
 import {
   DEFAULT_RECORD,
   DEFAULT_YARN_PROFILE,
-  DisplayUnit,
-  withConstructionLengthDefaults,
+  toGauge,
+  type CalculatorRecord,
+  type YarnProfile as YarnProfileData,
 } from "@/lib/domain";
-import { validateRecord } from "@/lib/validation";
-import { useMemo, useRef, useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  type ScrollViewInstance,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { findTension, type LibraryItem } from "@/lib/library";
+import { readSavedRecord, validateRecord } from "@/lib/validation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { View, type ScrollViewInstance, type ViewInstance } from "react-native";
 import { useDataPersistence } from "../hooks/UseDataPersistence";
-
-const displayUnits = [
-  { label: "Metric", value: "metric" },
-  { label: "Imperial", value: "imperial" },
-];
 
 export default function Home() {
   const {
     record,
+    storageFailed,
     setRecord,
     updateRecord,
     updateMeasurements,
@@ -56,29 +49,59 @@ export default function Home() {
   const result = useMemo(() => calculateStitches(record), [record]);
   const errors = validateRecord(record);
 
-  const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const [targetY, setTargetY] = useState(0);
-  const [wizardCompleted, setWizardCompleted] = useState(false);
-  const fieldControl = useFieldControlStyle();
-  const theme = useTheme();
+  // Used as keys. A new project remounts the panels below, and an import also
+  // remounts the project control, so none of them still names (and could
+  // overwrite) a saved item whose data has just been replaced.
+  const [projectCount, setProjectCount] = useState(0);
+  const [importCount, setImportCount] = useState(0);
 
-  const handleScroll = () => {
-    scrollViewRef.current?.scrollTo({
-      y: targetY,
-      animated: true,
-    });
-  };
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const contentRef = useRef<ViewInstance>(null);
+  const resultsRef = useRef<ViewInstance>(null);
+  const [finishCount, setFinishCount] = useState(0);
+
+  // Runs after the results have rendered, so there is something to scroll to.
+  useEffect(() => {
+    if (finishCount === 0 || !contentRef.current) return;
+    resultsRef.current?.measureLayout(contentRef.current, (_x, y) =>
+      scrollViewRef.current?.scrollTo({ y, animated: true }),
+    );
+  }, [finishCount]);
+
+  function replaceRecord(next: CalculatorRecord) {
+    setRecord(next);
+    setProjectCount((count) => count + 1);
+  }
+
+  function loadProject(
+    saved: CalculatorRecord,
+    item?: LibraryItem<CalculatorRecord>,
+  ): boolean {
+    let loaded: CalculatorRecord;
+    try {
+      loaded = readSavedRecord(saved);
+    } catch {
+      setMessage("That project can't be read.");
+      return false;
+    }
+    replaceRecord(loaded);
+    const [problem] = validateRecord(loaded);
+    if (!item) setMessage("New project started.");
+    else if (problem) setMessage(`Unfinished project loaded. ${problem}`);
+    else setMessage("Project loaded.");
+    return true;
+  }
+
+  async function selectYarn(yarnProfile: YarnProfileData, id?: string) {
+    updateRecord({ yarnProfile, yarnProfileId: id });
+    if (!id || id === record.yarnProfileId) return;
+    const found = await findTension(id, record.tension.needleSizeMm);
+    if (found) updateTension(toGauge(found.data));
+  }
 
   return (
-    <SafeAreaView
-      edges={["left", "right", "bottom"]}
-      style={[styles.safeArea, { backgroundColor: theme.paper }]}
-    >
-      <ScrollView
-        style={[styles.pageRoot, { backgroundColor: theme.paper }]}
-        contentContainerStyle={[sharedStyles.container, styles.pageContent]}
-        ref={scrollViewRef}
-      >
+    <Page scrollRef={scrollViewRef}>
+      <View ref={contentRef} collapsable={false}>
         <View>
           <Text style={sharedStyles.title}>
             Sock calculator
@@ -91,40 +114,20 @@ export default function Home() {
             )}
           </Text>
 
-          <LabeledField label="Display Unit" required>
-            <Picker
-              accessibilityLabel="Display Unit"
-              style={[fieldControl, styles.fitPicker]}
-              selectedValue={unit}
-              onValueChange={(value) =>
-                updateRecord({ displayUnit: value as DisplayUnit })
-              }
-            >
-              {displayUnits.map((f) => (
-                <Picker.Item key={f.value} label={f.label} value={f.value} />
-              ))}
-            </Picker>
-          </LabeledField>
+          <SelectField
+            label="Display Unit"
+            required
+            options={DISPLAY_UNIT_OPTIONS}
+            value={unit}
+            onChange={(displayUnit) => updateRecord({ displayUnit })}
+          />
 
           <SavedItemsControl
+            key={importCount}
             type="project"
             data={record}
             defaultData={DEFAULT_RECORD}
-            onLoad={(loaded) => {
-              const normalized = {
-                ...loaded,
-                construction: withConstructionLengthDefaults(
-                  loaded.construction,
-                ),
-              };
-              const validationErrors = validateRecord(normalized);
-              if (validationErrors.length > 0) {
-                setMessage(validationErrors[0]);
-                return;
-              }
-              setRecord(normalized);
-              setMessage("Project loaded.");
-            }}
+            onLoad={loadProject}
             onLoadedItemChange={setLoadedItem}
           />
 
@@ -134,31 +137,37 @@ export default function Home() {
             </FeatureToggle>
 
             <ImportExportData
-              onImported={(data) => setRecord(data)}
-              onError={() => {}}
-              onExported={() => {}}
+              record={record}
+              onImported={(data) => {
+                replaceRecord(data);
+                setImportCount((count) => count + 1);
+                setMessage("Project imported.");
+              }}
+              onError={setMessage}
             />
           </View>
         </View>
 
-        {message !== "" && <Text accessibilityRole="text">{message}</Text>}
+        {message !== "" && (
+          <Text accessibilityLiveRegion="polite">{message}</Text>
+        )}
+        {storageFailed && <FormError message={STORAGE_ERROR} />}
 
         <View>
           <Wizard
             canAdvance={() => true}
-            onFinish={() => {
-              setWizardCompleted(true);
-              handleScroll();
-            }}
+            onFinish={() => setFinishCount((count) => count + 1)}
           >
             <WizardStep
               id="foot"
               label="Foot Measurements"
               component={
                 <FootMeasurements
+                  key={projectCount}
                   measurements={record.measurements}
                   unit={unit}
                   onChange={updateMeasurements}
+                  onLoad={(measurements) => updateRecord({ measurements })}
                 />
               }
             />
@@ -167,6 +176,7 @@ export default function Home() {
               label="Yarn Profile"
               component={
                 <YarnProfile
+                  key={projectCount}
                   profile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
                   profileId={record.yarnProfileId}
                   onChange={(update) =>
@@ -177,9 +187,7 @@ export default function Home() {
                       },
                     })
                   }
-                  onSelect={(yarnProfile, yarnProfileId) =>
-                    updateRecord({ yarnProfile, yarnProfileId })
-                  }
+                  onSelect={selectYarn}
                 />
               }
             />
@@ -188,6 +196,7 @@ export default function Home() {
               label="Yarn Tension"
               component={
                 <YarnTension
+                  key={projectCount}
                   tension={record.tension}
                   yarnProfile={record.yarnProfile ?? DEFAULT_YARN_PROFILE}
                   yarnProfileId={record.yarnProfileId}
@@ -200,45 +209,25 @@ export default function Home() {
               label="Construction"
               component={
                 <Construction
+                  key={projectCount}
                   construction={record.construction}
                   unit={unit}
                   tensionNegativeEase={record.tension.negativeEasePercent}
                   onChange={updateConstruction}
+                  onLoad={(construction) => updateRecord({ construction })}
                 />
               }
             />
           </Wizard>
         </View>
 
-        {/* Marker for top of results panel */}
-        <View
-          onLayout={(event) => {
-            const layout = event.nativeEvent.layout;
-            setTargetY(layout.y);
-          }}
-        >
-          {wizardCompleted && (
+        {/* collapsable={false} keeps this measurable on Android. */}
+        <View ref={resultsRef} collapsable={false}>
+          {finishCount > 0 && (
             <ResultsPanel result={result} unit={unit} validation={errors} />
           )}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  pageRoot: {
-    flex: 1,
-    width: "100%",
-  },
-  pageContent: {
-    width: "100%",
-    maxWidth: 600,
-    alignSelf: "center",
-    padding: 16,
-  },
-  fitPicker: { flexGrow: 1, minWidth: 150 },
-});

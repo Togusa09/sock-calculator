@@ -22,6 +22,11 @@ export function CompactResults({ result, errors }: Props) {
   return (
     <View accessibilityLabel="Results">
       {errors.length > 0 && <Text accessibilityRole="alert">{errors[0]}</Text>}
+      {result.warnings.map((warning) => (
+        <Text key={warning} accessibilityRole="alert">
+          {warning}
+        </Text>
+      ))}
       <Text>
         {result.roundedStitches} sts cast on for{" "}
         {formatMeasurement(result.easedCircumferenceCm, "metric")}
